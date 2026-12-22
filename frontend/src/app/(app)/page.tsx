@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { LoadingCard } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
@@ -18,7 +19,7 @@ async function IssueTrendCard({ className }: { className?: string }) {
   const kpis = await getInventoryKpis();
   return (
     <Card className={className}>
-      <CardHeader title="Giá trị xuất kho 30 ngày" description="Tổng giá trị thuốc xuất cho các khoa theo ngày" />
+      <CardHeader title="Giá trị xuất kho 30 ngày" />
       <CardBody>
         <IssueTrendChartLazy points={kpis.issueTrend} />
       </CardBody>
@@ -45,22 +46,37 @@ async function TrendAndForecastRow() {
   );
 }
 
+async function StockActions() {
+  const user = await getCurrentUser();
+  return (
+    <>
+      {can(user, "USER_MANAGE") && <ButtonLink href="/users">Quản lý người dùng</ButtonLink>}
+      {can(user, "PURCHASE_ORDER_MANAGE") && <ButtonLink href="/suggestions">Xem đề xuất nhập</ButtonLink>}
+      {can(user, "STOCK_RECEIVE") && <ButtonLink href="/receipts/new" variant="secondary">Tạo phiếu nhập</ButtonLink>}
+      {can(user, "STOCK_ISSUE") && <ButtonLink href="/issues/new">Tạo phiếu xuất</ButtonLink>}
+    </>
+  );
+}
+
 export default function DashboardPage() {
   return (
     <>
-      <PageHeader title="Tổng quan kho" description="Tình trạng tồn kho, rủi ro hạn dùng và dự báo nhu cầu" />
+      <PageHeader title="Tổng quan kho" actions={<Suspense><StockActions /></Suspense>} />
       <Suspense fallback={<KpiCardsSkeleton />}>
         <KpiCards />
-      </Suspense>
-      <Suspense fallback={<LoadingCard label="Đang tải biểu đồ xuất kho" rows={4} />}>
-        <TrendAndForecastRow />
-      </Suspense>
-      <Suspense fallback={<LoadingCard label="Đang tải bản đồ nhiệt hạn dùng" rows={8} />}>
-        <ExpiryHeatmapCard />
       </Suspense>
       <Suspense fallback={<LoadingCard label="Đang tải danh sách lô rủi ro" />}>
         <AtRiskBatchesCard />
       </Suspense>
+      <Suspense fallback={<LoadingCard label="Đang tải biểu đồ xuất kho" rows={4} />}>
+        <TrendAndForecastRow />
+      </Suspense>
+      <details>
+        <summary className="py-2 text-sm font-medium text-brand-800">Hạn dùng theo nhóm thuốc</summary>
+        <Suspense fallback={<LoadingCard label="Đang tải bản đồ nhiệt hạn dùng" rows={8} />}>
+          <ExpiryHeatmapCard />
+        </Suspense>
+      </details>
     </>
   );
 }

@@ -117,11 +117,11 @@ export async function AtRiskBatchesCard() {
   return (
     <Card>
       <CardHeader
-        title="Lô cần xử lý trước"
-        description="Giá trị lớn nhất trong các lô đã hết hạn, sắp hết hạn hoặc đang tạm khóa — kèm thao tác xử lý nhanh"
+        title="Lô cần kiểm tra trước"
+        description="Tối đa 3 lô có giá trị cao đang cận hạn, hết hạn hoặc bị khóa."
         actions={
-          <Link href="/batches?expiringWithinDays=90" className="text-sm font-medium text-brand-700 hover:underline">
-            Xem tất cả
+          <Link href="/batches" className="text-sm font-medium text-brand-700 hover:underline">
+            Tất cả lô thuốc
           </Link>
         }
       />
@@ -133,14 +133,14 @@ export async function AtRiskBatchesCard() {
             <Th>Hạn dùng</Th>
             <Th numeric>Tồn</Th>
             <Th numeric>Giá trị</Th>
-            <Th className="text-right">Thao tác xử lý</Th>
+            <Th className="text-right">Thao tác</Th>
           </tr>
         </THead>
         <TBody>
           {heatmap.topAtRisk.length === 0 ? (
             <EmptyRow colSpan={6}>Không có lô nào cần xử lý.</EmptyRow>
           ) : (
-            heatmap.topAtRisk.map((batch) => {
+            heatmap.topAtRisk.slice(0, 3).map((batch) => {
               const status = batchStatus(batch.status);
               const isExpired = batch.status === "EXPIRED" || batch.daysToExpiry <= 0;
               const isOnHold = batch.status === "ON_HOLD";
@@ -178,28 +178,28 @@ export async function AtRiskBatchesCard() {
                           href={`/batches?status=EXPIRED&productId=${batch.productId}`}
                           className="inline-flex h-8 items-center rounded-lg bg-red-50 px-2.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
                         >
-                          Hủy lô →
+                          Xem lô hết hạn
                         </Link>
                       ) : isOnHold ? (
                         <Link
                           href={`/batches?status=ON_HOLD&productId=${batch.productId}`}
                           className="inline-flex h-8 items-center rounded-lg bg-amber-50 px-2.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100"
                         >
-                          Xử lý khóa →
+                          Xem lô bị khóa
                         </Link>
-                      ) : canIssue ? (
+                      ) : canIssue && batch.status === "AVAILABLE" ? (
                         <Link
                           href={`/issues/new?sku=${encodeURIComponent(batch.sku)}`}
                           className="inline-flex h-8 items-center rounded-lg bg-brand-50 px-2.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-100"
                         >
-                          Xuất FEFO →
+                          Lập phiếu xuất
                         </Link>
                       ) : (
                         <Link
                           href={`/batches?productId=${batch.productId}`}
                           className="inline-flex h-8 items-center rounded-lg bg-slate-100 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200"
                         >
-                          Xem lô →
+                          Xem lô
                         </Link>
                       )}
                     </div>

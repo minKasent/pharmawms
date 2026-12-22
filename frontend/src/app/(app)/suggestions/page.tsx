@@ -66,7 +66,7 @@ async function SuggestionList({ status, page }: { status: SuggestionStatus; page
           Lượt dự báo gần nhất #{latestRun.id} · dữ liệu đến {formatDate(latestRun.asOfDate)} · chạy lúc {formatDateTime(latestRun.startedAt)}
           <ForecastSourceBadge source={latestRun.source} />
           <Link href="/forecasting" className="ml-auto font-medium text-brand-700 hover:underline">
-            Xem độ chính xác mô hình
+            Xem lịch sử dự báo
           </Link>
         </p>
       ) : null}
@@ -92,7 +92,7 @@ export default function SuggestionsPage({ searchParams }: PageProps<"/suggestion
     <>
       <PageHeader
         title="Đề xuất nhập hàng"
-        description="Tính từ dự báo nhu cầu của AI theo chính sách (R, s, S): đặt hàng khi vị thế tồn xuống dưới điểm đặt hàng s, bổ sung lên mức S; tồn sắp hết hạn không được tính."
+        description="Kiểm tra lượng cần mua khi tồn có thể dùng và hàng đang về không vượt ngưỡng đặt hàng."
       />
       <Suspense fallback={<LoadingCard label="Đang tải đề xuất" rows={10} />}>
         {searchParams.then((params) => (

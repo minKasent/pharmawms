@@ -66,3 +66,11 @@ function toDate(value: string): Date {
   // Date-only strings are calendar days; anchor them at noon UTC so no time zone shifts the day.
   return value.length === "yyyy-mm-dd".length ? new Date(`${value}T12:00:00Z`) : new Date(value);
 }
+
+export function normalizeText(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+}

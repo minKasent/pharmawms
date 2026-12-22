@@ -19,19 +19,19 @@ const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   {
     username: "duocsi",
     roleLabel: "Dược sĩ phụ trách",
-    scopeHint: "Toàn quyền nghiệp vụ · Duyệt PO · Chạy AI · Kiểm kê & Hủy thuốc",
+    scopeHint: "Duyệt đơn mua, kiểm kê và dự báo",
     dotColor: "bg-emerald-500",
   },
   {
     username: "thukho",
     roleLabel: "Thủ kho",
-    scopeHint: "Nhập kho GSP · Xuất kho FEFO · Sơ đồ kệ · Đếm kiểm kê",
+    scopeHint: "Nhập, xuất và kiểm kê",
     dotColor: "bg-sky-500",
   },
   {
     username: "muahang",
     roleLabel: "Nhân viên mua hàng",
-    scopeHint: "Đề xuất đặt hàng (s, S) · Đơn mua PO · Nhà cung cấp",
+    scopeHint: "Đề xuất nhập, đơn mua và nhà cung cấp",
     dotColor: "bg-violet-500",
   },
   {
@@ -91,8 +91,8 @@ export function RoleSwitcher({ currentUsername }: { currentUsername: string }) {
         aria-expanded={open}
         disabled={isPending}
         onClick={() => setOpen((prev) => !prev)}
-        title="Chuyển nhanh tài khoản phân quyền để kiểm thử / thuyết trình"
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/70 px-2.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100/80 disabled:opacity-60"
+        title="Đổi vai trò dùng thử"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100/80 disabled:opacity-60"
       >
         <Users aria-hidden="true" className="size-3.5 text-brand-700" />
         <span className="max-sm:hidden">{isPending ? "Đang chuyển…" : "Đổi vai trò"}</span>
@@ -103,7 +103,7 @@ export function RoleSwitcher({ currentUsername }: { currentUsername: string }) {
         <div
           role="menu"
           aria-label="Chọn vai trò trình diễn"
-          className="absolute right-0 z-40 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="absolute right-0 z-40 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-2 shadow-xl"
         >
           <div className="border-b border-slate-100 px-2.5 py-1.5">
             <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">

@@ -345,7 +345,7 @@ def simulate_policy(policy_code: str, policy_name: str, scenario: dict) -> Polic
                 still_pending.append(delivery)
         pending = still_pending
 
-        # 2. Issue stock following FEFO (skipping batches with < 90 days remaining shelf life)
+        # 2. Issue stock following FEFO (excluding expired batches)
         cutoff = today + timedelta(days=MIN_REMAINING_ON_ISSUE_DAYS)
         for pid in products:
             wanted = int(demand_matrix[pid - 1, day_idx])

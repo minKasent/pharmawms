@@ -11,9 +11,9 @@ import { type LoginState, login } from "./actions";
 const initialState: LoginState = { username: "" };
 
 const DEMO_ACCOUNTS = [
-  { username: "duocsi", role: "Dược sĩ quản lý", desc: "Duyệt kiểm kê, khoá lô, dự báo AI" },
-  { username: "thukho", role: "Thủ kho", desc: "Nhập kho, xuất FEFO, đếm kiểm kê" },
-  { username: "muahang", role: "Mua hàng", desc: "Nhà cung cấp, đơn mua hàng (PO)" },
+  { username: "duocsi", role: "Dược sĩ phụ trách", desc: "Duyệt, khóa lô, dự báo" },
+  { username: "thukho", role: "Thủ kho", desc: "Nhập, xuất và kiểm kê" },
+  { username: "muahang", role: "Mua hàng", desc: "Đơn mua và nhà cung cấp" },
   { username: "admin", role: "Quản trị", desc: "Người dùng & phân quyền" },
 ] as const;
 
@@ -69,7 +69,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
 
       <div className="border-t border-slate-200 pt-4">
         <p className="mb-2.5 text-xs font-medium text-slate-500">
-          Đăng nhập nhanh tài khoản Demo (1 chạm · Mật khẩu: <code className="font-mono text-slate-700">Demo@123</code>):
+          Dùng thử theo vai trò
         </p>
         <div className="grid grid-cols-2 gap-2">
           {DEMO_ACCOUNTS.map((acc) => (
@@ -78,15 +78,12 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
               type="button"
               disabled={isPending}
               onClick={() => quickLogin(acc.username)}
-              className="flex flex-col rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-brand-400 hover:bg-brand-50/50 disabled:opacity-50"
+              className="flex flex-col rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-brand-600 hover:bg-brand-50/50 disabled:opacity-50"
             >
               <span className="flex items-center justify-between gap-1 text-xs font-semibold text-slate-900">
                 <span>{acc.role}</span>
-                <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[10px] text-slate-700">
-                  {acc.username}
-                </code>
               </span>
-              <span className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{acc.desc}</span>
+              <span className="mt-0.5 text-xs text-slate-500">{acc.desc}</span>
             </button>
           ))}
         </div>

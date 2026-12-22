@@ -82,7 +82,7 @@ export default function ForecastingPage({ searchParams }: PageProps<"/forecastin
     <>
       <PageHeader
         title="Dự báo nhu cầu"
-        description="Mô hình LightGBM dự báo lượng xuất 28 ngày tới cho từng thuốc; độ chính xác được kiểm chứng bằng backtest so với các phương pháp đơn giản."
+        description="Ước tính lượng xuất từng thuốc trong 28 ngày tới."
         actions={
           <Suspense>
             <RunAction />
@@ -90,7 +90,6 @@ export default function ForecastingPage({ searchParams }: PageProps<"/forecastin
         }
       />
       <div className="space-y-6">
-        <PolicyBenchmarkCard />
         <Suspense fallback={<LoadingCard label="Đang tải thông tin mô hình" rows={8} />}>
           <ModelOverview />
         </Suspense>
@@ -102,6 +101,10 @@ export default function ForecastingPage({ searchParams }: PageProps<"/forecastin
             ))}
           </Suspense>
         </Card>
+        <details>
+          <summary className="py-2 text-sm font-medium text-brand-800">Tham khảo mô phỏng trong báo cáo tốt nghiệp</summary>
+          <PolicyBenchmarkCard />
+        </details>
       </div>
     </>
   );

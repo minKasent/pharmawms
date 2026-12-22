@@ -42,24 +42,14 @@ function CoverCell({ suggestion }: { suggestion: Suggestion }) {
 }
 
 function InventoryPositionCell({ suggestion }: { suggestion: Suggestion }) {
-  const { inventoryPosition, reorderPoint, safetyStock, orderUpToLevel } = suggestion;
-  const ratio = reorderPoint > 0 ? Math.max(0, Math.min(100, Math.round((inventoryPosition / reorderPoint) * 100))) : 0;
-  const barColor =
-    inventoryPosition <= safetyStock ? "bg-red-500" : inventoryPosition <= reorderPoint ? "bg-amber-500" : "bg-emerald-500";
-  const tooltip = `Vị trí tồn (IP): ${formatInteger(inventoryPosition)} · Điểm đặt hàng (s): ${formatInteger(reorderPoint)} · Mức mục tiêu (S): ${formatInteger(orderUpToLevel)} · Tồn an toàn (SS): ${formatInteger(safetyStock)}`;
-
+  const { inventoryPosition, reorderPoint } = suggestion;
   return (
-    <div className="inline-flex flex-col items-end gap-1" title={tooltip}>
-      <span className="whitespace-nowrap tabular-nums">
-        <span className={cn(inventoryPosition <= safetyStock && "font-semibold text-red-700")}>
-          {formatInteger(inventoryPosition)}
-        </span>
-        <span className="text-slate-400"> / {formatInteger(reorderPoint)}</span>
+    <span className="block text-sm tabular-nums">
+      {formatInteger(inventoryPosition)} {suggestion.baseUnit}
+      <span className="block text-xs text-slate-600">
+        {inventoryPosition < reorderPoint ? "Dưới" : inventoryPosition === reorderPoint ? "Bằng" : "Trên"} ngưỡng {formatInteger(reorderPoint)}
       </span>
-      <span aria-hidden="true" className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
-        <span className={cn("block h-full rounded-full transition-all", barColor)} style={{ width: `${ratio}%` }} />
-      </span>
-    </div>
+    </span>
   );
 }
 
@@ -227,12 +217,12 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
           </Alert>
         </div>
       ) : null}
-      {isSelectable ? (
+      {isSelectable && suggestions.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-brand-50/60 px-5 py-3">
           <p className="text-sm text-brand-900" aria-live="polite">
             {selectedRows.size > 0
               ? `Đã chọn ${selectedRows.size} đề xuất → tạo ${supplierCount} đơn nháp (mỗi nhà cung cấp một đơn)`
-              : "Chọn đề xuất để gộp thành đơn mua nháp; số lượng có thể điều chỉnh trước khi tạo."}
+              : "Chọn thuốc và kiểm tra số lượng. Mỗi nhà cung cấp sẽ có một đơn nháp."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {suggestions.length > 0 ? (
@@ -288,8 +278,8 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
             {isOpenList ? (
               <>
                 <Th numeric>Đủ dùng</Th>
-                <Th numeric>IP / s</Th>
-                <Th numeric>Đề xuất đặt</Th>
+                <Th numeric>Tồn tính đặt hàng</Th>
+                <Th numeric>Cần mua</Th>
               </>
             ) : (
               <>
@@ -304,7 +294,7 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
         </THead>
         <TBody>
           {suggestions.length === 0 ? (
-            <EmptyRow colSpan={columnCount}>Không có đề xuất nào.</EmptyRow>
+            <EmptyRow colSpan={columnCount}>{isOpenList ? "Chưa có đề xuất đang mở. Chọn “Bị thay thế” để xem các đề xuất cũ." : "Không có đề xuất ở trạng thái này."}</EmptyRow>
           ) : (
             suggestions.map((suggestion) => {
               const isExpanded = expanded.has(suggestion.id);
@@ -325,7 +315,7 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
                         />
                       </Td>
                     ) : null}
-                    <Td className="min-w-56">
+                    <Td className="min-w-40 sm:min-w-48">
                       <div className="flex items-center gap-2">
                         <Badge tone={abcTone[suggestion.abcClass] ?? "neutral"}>{suggestion.abcClass}</Badge>
                         <Link href={`/products/${suggestion.productId}`} className="font-medium text-slate-900 hover:underline">
@@ -390,7 +380,7 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
                         onClick={() => setInspectTarget(suggestion)}
                         className="mr-1 inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-medium text-brand-700 hover:bg-brand-50"
                       >
-                        Giải phẫu công thức
+                        Cách tính đề xuất
                       </button>
                       <button
                         type="button"

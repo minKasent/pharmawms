@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import Search from "lucide-react/dist/esm/icons/search";
 import { type KeyboardEvent, useId, useState } from "react";
 
@@ -48,9 +48,9 @@ export function ProductPicker<Option extends ProductOption>({
     queryKey: ["product-picker", queryKey, debouncedTerm],
     queryFn: ({ signal }) => search(debouncedTerm, signal),
     enabled: isOpen,
-    placeholderData: keepPreviousData,
   });
-  const options = (results.data ?? []).filter((option) => !excludeIds?.has(option.id));
+  const waiting = term.trim() !== debouncedTerm || results.isPending;
+  const options = (waiting ? [] : results.data ?? []).filter((option) => !excludeIds?.has(option.id));
   const activeOption = options[Math.min(activeIndex, options.length - 1)];
   const optionId = (index: number) => `${listId}-option-${index}`;
 
@@ -65,13 +65,13 @@ export function ProductPicker<Option extends ProductOption>({
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((index) => Math.min(index + 1, options.length - 1));
+      setActiveIndex((index) => Math.max(0, Math.min(isOpen ? index + 1 : 0, options.length - 1)));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveIndex((index) => Math.max(index - 1, 0));
-    } else if (event.key === "Enter" && isOpen && activeOption) {
+    } else if (event.key === "Enter" && isOpen) {
       event.preventDefault();
-      choose(activeOption);
+      if (activeOption) choose(activeOption);
     } else if (event.key === "Escape") {
       setOpen(false);
     }
@@ -91,16 +91,17 @@ export function ProductPicker<Option extends ProductOption>({
           autoComplete="off"
           aria-autocomplete="list"
           aria-expanded={isOpen}
-          aria-controls={listId}
+          aria-controls={isOpen ? listId : undefined}
           aria-activedescendant={isOpen && activeOption ? optionId(options.indexOf(activeOption)) : undefined}
           value={term}
-          placeholder={placeholder ?? "Gõ tên thuốc hoặc mã SKU…"}
+          placeholder={placeholder ?? "Tìm theo tên hoặc mã thuốc…"}
           onChange={(event) => {
             setTerm(event.target.value);
             setActiveIndex(0);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
           className="block h-10 w-full rounded-lg border border-slate-300 bg-white pr-3 pl-9 text-sm shadow-sm placeholder:text-slate-400"
@@ -110,10 +111,11 @@ export function ProductPicker<Option extends ProductOption>({
         <ul
           id={listId}
           role="listbox"
+          aria-busy={waiting}
           aria-label={label}
           className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
         >
-          {results.isPending ? (
+          {waiting ? (
             <li className="px-3 py-2 text-sm text-slate-500">Đang tìm…</li>
           ) : results.isError ? (
             <li className="px-3 py-2 text-sm text-red-600">Không tải được danh sách thuốc.</li>

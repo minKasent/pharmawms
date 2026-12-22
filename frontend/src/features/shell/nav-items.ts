@@ -23,20 +23,25 @@ type GuardedItem = NavItem & { anyOf: Permission[] };
 
 const NAVIGATION: Array<{ label: string; items: GuardedItem[] }> = [
   {
-    label: "Kho",
+    label: "Tra cứu",
     items: [
       { href: "/", label: "Tổng quan", icon: "dashboard", anyOf: ["DASHBOARD_READ"] },
       { href: "/stock", label: "Tồn kho", icon: "stock", anyOf: ["STOCK_READ"] },
-      { href: "/warehouses", label: "Sơ đồ kho GSP", icon: "warehouses", anyOf: ["STOCK_READ"] },
-      { href: "/batches", label: "Lô & hạn dùng", icon: "batches", anyOf: ["STOCK_READ"] },
+      { href: "/warehouses", label: "Sơ đồ kho", icon: "warehouses", anyOf: ["STOCK_READ"] },
+      { href: "/batches", label: "Lô và hạn dùng", icon: "batches", anyOf: ["STOCK_READ"] },
+    ],
+  },
+  {
+    label: "Nghiệp vụ kho",
+    items: [
       { href: "/receipts", label: "Nhập kho", icon: "receipts", anyOf: ["STOCK_READ"] },
-      { href: "/issues", label: "Xuất kho (FEFO)", icon: "issues", anyOf: ["STOCK_READ"] },
+      { href: "/issues", label: "Xuất kho", icon: "issues", anyOf: ["STOCK_READ"] },
       { href: "/stock-takes", label: "Kiểm kê", icon: "stockTakes", anyOf: ["STOCK_READ"] },
       { href: "/disposals", label: "Hủy thuốc", icon: "disposals", anyOf: ["STOCK_READ"] },
     ],
   },
   {
-    label: "Dự báo & mua hàng",
+    label: "Dự báo và mua hàng",
     items: [
       { href: "/forecasting", label: "Dự báo nhu cầu", icon: "forecasting", anyOf: ["FORECAST_READ"] },
       { href: "/suggestions", label: "Đề xuất nhập", icon: "suggestions", anyOf: ["FORECAST_READ"] },

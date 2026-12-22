@@ -17,7 +17,7 @@ import { EmptyRow, TBody, THead, Table, Td, Th } from "@/components/ui/table";
 import { errorMessage } from "@/lib/api/api-error";
 import { apiCommand } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
-import { formatInteger } from "@/lib/format";
+import { formatInteger, normalizeText } from "@/lib/format";
 
 import { BatchTraceabilityDialog } from "./batch-traceability-dialog";
 import { BatchStatusBadge, ExpiryCell } from "./expiry-badge";
@@ -48,13 +48,13 @@ type ZoneMeta = {
 const ZONE_META: Record<StorageCondition, ZoneMeta> = {
   NORMAL: {
     tempBadge: "15°C – 30°C • Độ ẩm ≤ 75%",
-    tempDetail: "Kho thường GSP — Bảo quản khô thoáng, tránh ánh sáng trực tiếp",
+    tempDetail: "Kho thường — Bảo quản khô thoáng, tránh ánh sáng trực tiếp",
     headerBg: "bg-emerald-50/70 border-emerald-200/80",
     badgeStyle: "bg-emerald-100 text-emerald-900 ring-emerald-300",
     borderAccent: "border-emerald-200/90",
   },
   COOL: {
-    tempBadge: "8°C – 15°C • Kho mát GSP",
+    tempBadge: "8°C – 15°C • Kho mát",
     tempDetail: "Kho mát điều hòa giám sát nhiệt kế tự ghi 24/7",
     headerBg: "bg-sky-50/70 border-sky-200/80",
     badgeStyle: "bg-sky-100 text-sky-900 ring-sky-300",
@@ -157,15 +157,22 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
   const [newLocationCode, setNewLocationCode] = useState("");
   const [addValidationError, setAddValidationError] = useState<string>();
 
-  const selectedShelf = allShelves.find((s) => s.locationId === selectedLocationId) ?? firstOccupied;
+  const [search, setSearch] = useState("");
+  const query = normalizeText(search.trim());
+  const matchesBatch = ({ batch }: ShelfBatchItem) =>
+    normalizeText([batch.productName, batch.sku, batch.lotNumber].join(" ")).includes(query);
+  const matching = allShelves.filter((shelf) =>
+    !query || normalizeText(shelf.locationCode).includes(query) ||
+    statsByLocation.get(shelf.locationId)?.batchesOnShelf.some(matchesBatch)
+  );
+  const matches = new Set(matching.map((shelf) => shelf.locationId));
+  const selectedShelf = matching.find((s) => s.locationId === selectedLocationId) ?? matching[0];
   const selectedStats = selectedShelf ? statsByLocation.get(selectedShelf.locationId) : undefined;
 
-  // Overall KPI calculations
-  const totalZones = warehouses.reduce((sum, wh) => sum + wh.zones.length, 0);
-  const activeLocations = allShelves.filter((s) => s.active).length;
-  const occupiedLocations = allShelves.filter((s) => (statsByLocation.get(s.locationId)?.totalOnHand ?? 0) > 0).length;
-  const totalOnHand = Array.from(statsByLocation.values()).reduce((sum, s) => sum + s.totalOnHand, 0);
-  const alertLocations = Array.from(statsByLocation.values()).filter((s) => s.hasExpiredOrHold || s.hasNearExpiry).length;
+  const shelfItems = selectedStats?.batchesOnShelf ?? [];
+  const visibleItems = query && selectedShelf && !normalizeText(selectedShelf.locationCode).includes(query)
+    ? shelfItems.filter(matchesBatch)
+    : shelfItems;
 
   const toggleActivation = useMutation({
     mutationFn: ({ locationId, active }: { locationId: number; active: boolean }) =>
@@ -199,51 +206,28 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* 1. GSP Environment & Capacity KPI Bar */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <CardBody className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Khu bảo quản đạt chuẩn GSP</p>
-            <p className="text-2xl font-bold tracking-tight text-slate-900">{formatInteger(totalZones)} vùng nhiệt độ</p>
-            <p className="text-xs text-emerald-700">Thường (15–30°C) · Mát (8–15°C) · Lạnh (2–8°C)</p>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Mật độ lấp đầy vị trí kệ</p>
-            <p className="text-2xl font-bold tracking-tight text-slate-900">
-              {formatInteger(occupiedLocations)} / {formatInteger(activeLocations)}{" "}
-              <span className="text-sm font-normal text-slate-500">vị trí đang hoạt động</span>
-            </p>
-            <p className="text-xs text-slate-500">Tổng {formatInteger(allShelves.length)} ô kệ định danh mã vạch</p>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Tổng đơn vị thuốc đang lưu kệ</p>
-            <p className="text-2xl font-bold tracking-tight text-brand-700 tabular-nums">{formatInteger(totalOnHand)}</p>
-            <p className="text-xs text-slate-500">Đơn vị cơ sở phân bổ theo quy tắc FEFO</p>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardBody className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Vị trí kệ có cảnh báo hạn / khóa</p>
-            <p className={cn("text-2xl font-bold tracking-tight tabular-nums", alertLocations > 0 ? "text-amber-700" : "text-emerald-700")}>
-              {formatInteger(alertLocations)} ô kệ
-            </p>
-            <p className="text-xs text-slate-500">Chứa lô cận hạn ≤ 90 ngày, tạm khóa hoặc hết hạn</p>
-          </CardBody>
-        </Card>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 basis-full sm:max-w-lg">
+          <label htmlFor="shelf-search" className="mb-1 block text-sm font-medium">Tìm vị trí</label>
+          <Input id="shelf-search" type="search" value={search} placeholder="Tên thuốc, mã thuốc, số lô hoặc mã kệ…"
+            onChange={(event) => {
+              setSearch(event.target.value);
+              toggleActivation.reset();
+            }}
+          />
+        </div>
+        <p role="status" className="py-2 text-sm text-slate-600">
+          {matching.length ? `${matching.length} kệ` : "Không tìm thấy kệ phù hợp."}
+        </p>
       </div>
-
       {/* Legend */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
-        <span className="font-semibold text-slate-800">Chú giải trạng thái kệ GSP:</span>
-        <div className="flex flex-wrap items-center gap-4">
+        <span className="font-semibold text-slate-800">Trạng thái kệ</span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Đang lưu thuốc ổn định (&gt; 90 ngày)
+            Đang sử dụng
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-amber-500" aria-hidden="true" />
@@ -261,24 +245,18 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
       </div>
 
       {/* 2. 2D Zone Blueprint Grid + Interactive Shelf Inspector */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
-        <div className="space-y-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,48%)]">
+        <div className="space-y-4">
           {warehouses.map((warehouse) =>
             warehouse.zones.map((zone) => {
               const meta = ZONE_META[zone.storageCondition];
-              const zoneTotalUnits = zone.locations.reduce(
-                (sum, loc) => sum + (statsByLocation.get(loc.id)?.totalOnHand ?? 0),
-                0,
-              );
-              const maxShelfUnits = Math.max(
-                ...zone.locations.map((loc) => statsByLocation.get(loc.id)?.totalOnHand ?? 0),
-                500,
-              );
+              const locations = zone.locations.filter((loc) => matches.has(loc.id));
+              if (query && !locations.length) return null;
 
               return (
                 <section
                   key={zone.id}
-                  className={cn("overflow-hidden rounded-xl border bg-white shadow-xs", meta.borderAccent)}
+                  className={cn("overflow-hidden rounded-lg border bg-white", meta.borderAccent)}
                 >
                   <div className={cn("flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4", meta.headerBg)}>
                     <div className="space-y-1">
@@ -297,8 +275,7 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                         </span>
                       </div>
                       <p className="text-xs text-slate-600">
-                        {meta.tempDetail} · Tổng đang lưu:{" "}
-                        <strong className="font-semibold text-slate-900">{formatInteger(zoneTotalUnits)} đơn vị</strong>
+                        {meta.tempDetail}
                       </p>
                     </div>
                     {canManage ? (
@@ -319,13 +296,12 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                     ) : null}
                   </div>
 
-                  <div className="grid gap-3 p-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                    {zone.locations.map((loc) => {
+                  <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-3">
+                    {locations.map((loc) => {
                       const stats = statsByLocation.get(loc.id);
                       const onHand = stats?.totalOnHand ?? 0;
                       const batchCount = stats?.batchCount ?? 0;
                       const isSelected = selectedShelf?.locationId === loc.id;
-                      const occupancyPercent = onHand > 0 ? Math.min(100, Math.max(12, Math.round((onHand / maxShelfUnits) * 100))) : 0;
 
                       const dotColor = !loc.active
                         ? "bg-slate-300"
@@ -337,22 +313,22 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                               ? "bg-emerald-500"
                               : "bg-slate-300";
 
-                      const barColor = stats?.hasExpiredOrHold
-                        ? "bg-red-500"
-                        : stats?.hasNearExpiry
-                          ? "bg-amber-500"
-                          : "bg-emerald-500";
 
                       return (
                         <button
                           key={loc.id}
+                          aria-pressed={isSelected}
+                          aria-controls="shelf-details"
                           type="button"
                           onClick={() => {
                             toggleActivation.reset();
                             setSelectedLocationId(loc.id);
+                            if (window.matchMedia("(width < 80rem)").matches) {
+                              document.getElementById("shelf-details")?.focus();
+                            }
                           }}
                           className={cn(
-                            "group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all",
+                            "group flex min-w-0 flex-col justify-between rounded-md border p-3 text-left transition-colors",
                             !loc.active && "bg-slate-50 opacity-65",
                             isSelected
                               ? "border-brand-600 bg-brand-50/40 ring-2 ring-brand-500/40"
@@ -369,15 +345,11 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                               <p className="text-xs font-medium text-slate-400">Ngưng sử dụng</p>
                             ) : onHand > 0 ? (
                               <p className="text-xs font-medium text-slate-700 tabular-nums">
-                                <span className="font-semibold text-slate-900">{formatInteger(onHand)}</span> đv ·{" "}
                                 {formatInteger(batchCount)} lô
                               </p>
                             ) : (
                               <p className="text-xs text-slate-400">Kệ trống</p>
                             )}
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                              <div className={cn("h-full rounded-full transition-all", barColor)} style={{ width: `${occupancyPercent}%` }} />
-                            </div>
                           </div>
                         </button>
                       );
@@ -390,7 +362,7 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
         </div>
 
         {/* 3. Interactive Shelf Inspector Panel */}
-        <aside className="xl:sticky xl:top-20 xl:self-start" aria-label="Chi tiết vị trí kệ đang chọn">
+        <aside id="shelf-details" tabIndex={-1} className="min-w-0 scroll-mt-16 xl:sticky xl:top-20 xl:self-start" aria-label="Chi tiết vị trí kệ đang chọn">
           <Card>
             {selectedShelf ? (
               <>
@@ -398,7 +370,7 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="text-xs font-semibold tracking-wider text-brand-700 uppercase">
-                        Thanh tra Vị trí Kệ GSP
+                        Chi tiết kệ
                       </span>
                       <h3 className="mt-0.5 font-mono text-xl font-bold text-slate-900">{selectedShelf.locationCode}</h3>
                       <p className="mt-0.5 text-xs text-slate-500">
@@ -440,22 +412,13 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                   ) : null}
                 </div>
 
-                <div className="grid grid-cols-2 divide-x divide-slate-100 border-b border-slate-100 bg-slate-50/60 text-center">
-                  <div className="px-4 py-2.5">
-                    <p className="text-xs text-slate-500">Số lô đang đặt trên kệ</p>
-                    <p className="mt-0.5 text-base font-bold text-slate-900 tabular-nums">
-                      {formatInteger(selectedStats?.batchCount ?? 0)} lô
-                    </p>
-                  </div>
-                  <div className="px-4 py-2.5">
-                    <p className="text-xs text-slate-500">Tổng lượng tồn trên kệ</p>
-                    <p className="mt-0.5 text-base font-bold text-brand-700 tabular-nums">
-                      {formatInteger(selectedStats?.totalOnHand ?? 0)} đơn vị
-                    </p>
-                  </div>
-                </div>
-
-                <div className="max-h-[30rem] overflow-y-auto">
+                {visibleItems.length < shelfItems.length && (
+                  <button type="button" onClick={() => { setSelectedLocationId(selectedShelf.locationId); setSearch(""); }}
+                    className="px-4 py-2 text-sm text-brand-800 underline">
+                    Xem cả {shelfItems.length} lô trên kệ
+                  </button>
+                )}
+                <div className="max-h-[30rem] overflow-y-auto [&_td]:px-2 [&_th]:px-2">
                   <Table caption={`Các lô thuốc đang lưu tại kệ ${selectedShelf.locationCode}`}>
                     <THead>
                       <tr>
@@ -466,20 +429,20 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
                       </tr>
                     </THead>
                     <TBody>
-                      {!selectedStats || selectedStats.batchesOnShelf.length === 0 ? (
-                        <EmptyRow colSpan={4}>Kệ này hiện đang trống, sẵn sàng nhận lô mới.</EmptyRow>
+                      {visibleItems.length === 0 ? (
+                        <EmptyRow colSpan={4}>Kệ này đang trống.</EmptyRow>
                       ) : (
-                        selectedStats.batchesOnShelf.map(({ batch, quantityOnShelf }) => (
+                        visibleItems.map(({ batch, quantityOnShelf }) => (
                           <tr key={batch.id} className="hover:bg-slate-50">
                             <Td>
                               <Link
                                 href={`/products/${batch.productId}`}
-                                className="font-medium text-slate-900 hover:underline"
+                                className="font-medium text-brand-800 hover:underline"
                               >
                                 {batch.productName}
                               </Link>
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                                <span className="font-mono">{batch.lotNumber}</span>
+                                <span className="font-mono">{batch.sku} · {batch.lotNumber}</span>
                                 <BatchStatusBadge status={batch.status} />
                               </div>
                             </Td>
@@ -509,7 +472,7 @@ export function WarehouseMap({ warehouses, batches, canManage }: Props) {
               </>
             ) : (
               <CardBody>
-                <p className="text-sm text-slate-500">Chọn một ô kệ để xem chi tiết các lô thuốc đang lưu trữ.</p>
+                <p className="text-sm text-slate-500">{query ? "Thử tìm bằng mã thuốc hoặc số lô khác." : "Chọn một kệ để xem các lô đang lưu."}</p>
               </CardBody>
             )}
           </Card>

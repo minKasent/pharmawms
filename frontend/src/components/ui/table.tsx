@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 
 export function Table({ caption, children, className }: { caption?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-x-auto", className)}>
-      <table className="w-full border-collapse text-sm">
+    <div className={cn("max-w-full overflow-x-auto overscroll-x-contain", className)}>
+      <table className="w-full border-collapse text-sm max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         {children}
       </table>
@@ -14,11 +14,11 @@ export function Table({ caption, children, className }: { caption?: string; chil
 }
 
 export function THead({ children }: { children: ReactNode }) {
-  return <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium tracking-wide text-slate-500 uppercase">{children}</thead>;
+  return <thead className="border-b border-slate-200 bg-slate-50 text-left text-sm font-medium text-slate-600">{children}</thead>;
 }
 
 export function TBody({ children }: { children: ReactNode }) {
-  return <tbody className="divide-y divide-slate-100">{children}</tbody>;
+  return <tbody className="divide-y divide-slate-100 [&>tr:hover]:bg-slate-50">{children}</tbody>;
 }
 
 type CellProps = ComponentProps<"td"> & { numeric?: boolean };

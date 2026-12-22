@@ -16,6 +16,12 @@ class ExpiryAwareStockTest {
 	private static final int MIN_REMAINING = 30;
 
 	@Test
+	void stockIsUsableUpToTheDayBeforeExpiry() {
+		var batches = List.of(new Batch(TODAY, 10), new Batch(TODAY.plusDays(1), 8));
+		assertThat(ExpiryAwareStock.split(batches, 5, TODAY, 1)).isEqualTo(new Split(5, 13));
+	}
+
+	@Test
 	void longDatedStockIsFullyUsable() {
 		Split split = ExpiryAwareStock.split(List.of(new Batch(TODAY.plusDays(400), 100)), 10, TODAY, MIN_REMAINING);
 

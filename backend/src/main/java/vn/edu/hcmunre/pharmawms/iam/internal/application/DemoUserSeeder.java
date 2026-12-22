@@ -33,7 +33,7 @@ class DemoUserSeeder implements ApplicationRunner {
 	private static final DemoAccount[] ACCOUNTS = {
 			new DemoAccount("admin", "Quản trị viên", Role.ADMIN),
 			new DemoAccount("duocsi", "DS. Nguyễn Thị Lan", Role.PHARMACIST_MANAGER),
-			new DemoAccount("thukho", "Trần Văn Kho", Role.STOREKEEPER),
+			new DemoAccount("thukho", "Trần Minh Quân", Role.STOREKEEPER),
 			new DemoAccount("muahang", "Lê Thị Mua", Role.PURCHASER) };
 
 	private final AppUserRepository users;

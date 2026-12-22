@@ -66,11 +66,11 @@ function WhatIfSandbox({
   const deltaQty = sim.rawOrderQty - s.suggestedQuantity;
 
   return (
-    <section className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/35 p-4">
+    <section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/35 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-bold tracking-wider text-indigo-950 uppercase">
-            5. Mô phỏng Kịch bản Độ nhạy &ldquo;What-If&rdquo; (Bùng dịch &amp; Đứt gãy Cung ứng)
+          <h3 className="text-sm font-semibold text-slate-900">
+            5. Thử thay đổi nhu cầu và thời gian giao hàng
           </h3>
           <p className="text-xs text-slate-600">
             Kéo thanh trượt để kiểm chứng sự thay đổi tức thời của tồn an toàn <code>SS</code>, điểm đặt hàng{" "}
@@ -85,7 +85,7 @@ function WhatIfSandbox({
               setSimLeadTime(defaultLeadTime);
               setSimServiceLevel(defaultSl);
             }}
-            className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             Khôi phục mặc định
           </button>
@@ -94,7 +94,7 @@ function WhatIfSandbox({
         )}
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-indigo-100 bg-white p-3.5 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-lg border border-slate-100 bg-white p-3.5 sm:grid-cols-3">
         <div>
           <div className="flex items-center justify-between text-xs">
             <label htmlFor="whatif-demand" className="font-medium text-slate-700">
@@ -159,7 +159,7 @@ function WhatIfSandbox({
                   className={cn(
                     "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors",
                     active
-                      ? "border-indigo-600 bg-indigo-600 text-white"
+                      ? "border-slate-600 bg-slate-600 text-white"
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100",
                   )}
                 >
@@ -200,16 +200,16 @@ function WhatIfSandbox({
           <p
             className={cn(
               "text-[11px] font-medium tabular-nums",
-              deltaOrderUpTo > 0 ? "text-indigo-700" : "text-slate-500",
+              deltaOrderUpTo > 0 ? "text-slate-700" : "text-slate-500",
             )}
           >
             {formatSignedDelta(deltaOrderUpTo, unit)}
           </p>
         </div>
 
-        <div className="rounded-lg border border-indigo-300 bg-indigo-50/70 p-2.5">
-          <p className="text-[11px] font-semibold text-indigo-900">Lượng cần đặt mô phỏng (Q&apos;)</p>
-          <p className="mt-0.5 text-base font-bold text-indigo-950 tabular-nums">
+        <div className="rounded-lg border border-slate-300 bg-slate-50/70 p-2.5">
+          <p className="text-[11px] font-semibold text-slate-900">Lượng cần đặt mô phỏng (Q&apos;)</p>
+          <p className="mt-0.5 text-base font-bold text-slate-950 tabular-nums">
             {formatInteger(sim.rawOrderQty)} {unit}
           </p>
           <p
@@ -255,8 +255,8 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
     <Dialog
       open={s !== null}
       onClose={onClose}
-      title={s ? `Giải phẫu công thức (R, s, S) · ${s.productName ?? `#${s.productId}`}` : "Giải phẫu công thức (R, s, S)"}
-      description="Chi tiết từng bước tính điểm đặt hàng, tồn kho an toàn, thác nước hạn dùng GSP và mô phỏng kịch bản What-If."
+      title={s ? `Cách tính đề xuất · ${s.productName ?? `#${s.productId}`}` : "Cách tính đề xuất"}
+      description={s ? `${s.status === "OPEN" ? "Đề xuất" : "Đã đề xuất"} ${formatInteger(s.suggestedQuantity)} ${unit} · Tồn tính đặt hàng ${formatInteger(s.inventoryPosition)} · Ngưỡng ${formatInteger(s.reorderPoint)}` : undefined}
       className="max-w-3xl"
       footer={
         <Button type="button" variant="secondary" onClick={onClose}>
@@ -265,9 +265,9 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
       }
     >
       {s ? (
-        <div className="max-h-[75vh] space-y-4 overflow-y-auto pr-1">
+        <div className="max-h-[65dvh] space-y-4 overflow-y-auto overscroll-contain pr-1">
           {/* Header summary */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={abcTone[s.abcClass] ?? "neutral"}>Nhóm ABC: {s.abcClass}</Badge>
               <span className="font-mono text-xs text-slate-600">{s.sku}</span>
@@ -278,14 +278,14 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
               onClick={onClose}
               className="text-xs font-medium text-brand-700 hover:underline"
             >
-              Mở hồ sơ thuốc &amp; dự báo →
+              Xem hồ sơ thuốc
             </Link>
           </div>
 
           {/* Step 1: ABC Classification & Protection Period */}
-          <section className="rounded-xl border border-slate-200 p-4">
-            <h3 className="text-xs font-bold tracking-wider text-brand-700 uppercase">
-              1. Phân hạng ABC &amp; Chu kỳ bảo vệ (P = L + R)
+          <section className="rounded-lg border border-slate-200 p-4">
+            <h3 className="text-sm font-semibold text-slate-900">
+              1. Phân nhóm thuốc và thời gian cần dự trữ
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-4">
               <div className="rounded-lg bg-slate-50 p-3">
@@ -316,9 +316,9 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
           </section>
 
           {/* Step 2: AI Forecast & (s, S) Thresholds */}
-          <section className="rounded-xl border border-slate-200 p-4">
-            <h3 className="text-xs font-bold tracking-wider text-brand-700 uppercase">
-              2. Dự báo AI LightGBM &amp; Ngưỡng tồn kho (SS, s, S)
+          <section className="rounded-lg border border-slate-200 p-4">
+            <h3 className="text-sm font-semibold text-slate-900">
+              2. Dự báo và ngưỡng đặt hàng
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-lg bg-slate-50 p-3">
@@ -344,21 +344,21 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
                 </p>
                 <p className="font-mono text-[11px] text-amber-800">s = d̂·P + SS</p>
               </div>
-              <div className="rounded-lg border border-violet-200 bg-violet-50/50 p-3">
-                <p className="text-xs text-violet-900">Mức đặt mục tiêu (S)</p>
-                <p className="mt-1 text-base font-bold text-violet-900 tabular-nums">
+              <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
+                <p className="text-xs text-slate-900">Mức đặt mục tiêu (S)</p>
+                <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
                   {formatInteger(s.orderUpToLevel)} {unit}
                 </p>
-                <p className="font-mono text-[11px] text-violet-800">S = s + d̂·R</p>
+                <p className="font-mono text-[11px] text-slate-800">S = s + d̂·R</p>
               </div>
             </div>
           </section>
 
           {/* Step 3: Expiry-Aware Stock Waterfall */}
-          <section className="space-y-3 rounded-xl border border-amber-200/90 bg-amber-50/30 p-4">
+          <section className="space-y-3 rounded-lg border border-amber-200/90 bg-amber-50/30 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold tracking-wider text-amber-900 uppercase">
-                3. Thác nước Vị thế Tồn kho Có xét Hạn dùng (Expiry-Aware Stock Waterfall)
+              <h3 className="text-sm font-semibold text-slate-900">
+                3. Tồn kho có thể dùng trước hạn
               </h3>
               <Badge tone={s.atRiskQuantity > 0 ? "warning" : "success"}>
                 {s.atRiskQuantity > 0
@@ -375,7 +375,7 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
                 </p>
               </div>
               <div className="rounded-lg border border-amber-200 bg-white p-3">
-                <p className="text-xs text-amber-800">Tồn cận hạn bị loại (−)</p>
+                <p className="text-xs text-amber-800">Dự kiến không dùng kịp (−)</p>
                 <p className="mt-1 text-base font-bold text-amber-700 tabular-nums">
                   −{formatInteger(s.atRiskQuantity)} {unit}
                 </p>
@@ -400,33 +400,30 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
 
             {s.atRiskQuantity > 0 ? (
               <p className="rounded-lg border border-amber-200 bg-amber-100/70 px-3 py-2 text-xs text-amber-900">
-                <strong>Cơ chế bảo vệ GSP:</strong> Có {formatInteger(s.atRiskQuantity)} {unit} trên kệ sẽ chạm ngưỡng ngừng xuất
-                GSP trước khi kịp tiêu thụ hết theo tốc độ cầu dự báo ({formatDecimal(s.dailyDemand)} {unit}/ngày). Hệ thống đã tự
-                động loại lượng hàng này khỏi vị thế tồn kho <code>IP</code> để kích hoạt đặt bù sớm, tránh đứt hàng đột ngột.
+                Với nhu cầu dự báo {formatDecimal(s.dailyDemand)} {unit}/ngày, dự kiến còn {formatInteger(s.atRiskQuantity)} {unit} chưa dùng hết khi tới hạn. Lượng này được trừ khi tính số cần mua.
               </p>
             ) : null}
           </section>
 
           {/* Step 4: Final Order Quantity Conclusion */}
-          <section className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+          <section className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <h3 className="text-xs font-bold tracking-wider text-emerald-900 uppercase">
-                  4. Kết luận Lượng đặt đề xuất (Q)
+                <h3 className="text-sm font-semibold text-slate-900">
+                  4. Lượng cần mua
                 </h3>
                 <p className="text-xs text-slate-700">
-                  Vì <code>IP = {formatInteger(s.inventoryPosition)}</code> ≤{" "}
-                  <code>s = {formatInteger(s.reorderPoint)}</code> → Lượng thiếu hụt cơ sở{" "}
-                  <code>S − IP = {formatInteger(rawOrderNeed)} {unit}</code>, sau khi quy đổi quy cách đóng gói / MOQ nhà cung cấp:
+                  Mục tiêu {formatInteger(s.orderUpToLevel)} {unit}, tồn tính đặt hàng {formatInteger(s.inventoryPosition)} {unit}.
+                  Cần bù {formatInteger(rawOrderNeed)} {unit} trước khi xét quy cách đóng gói, mức mua tối thiểu và hạn dùng.
                 </p>
                 {s.cappedByShelfLife ? (
                   <p className="text-xs font-medium text-amber-800">
-                    • Đã áp dụng <strong>Trần hạn dùng (Shelf-Life Cap)</strong> để đảm bảo lô mới nhập không bị tồn quá hạn dùng.
+                    Đã giảm lượng đề xuất theo thời gian có thể sử dụng lô mới.
                   </p>
                 ) : null}
               </div>
-              <div className="rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-right shadow-2xs">
-                <span className="block text-xs text-slate-500">Đề xuất đặt nhập (Q)</span>
+              <div className="rounded-lg border border-emerald-300 bg-white px-4 py-2.5 text-right shadow-2xs">
+                <span className="block text-xs text-slate-500">Lượng đề xuất</span>
                 <span className="text-xl font-bold text-emerald-700 tabular-nums">
                   {formatInteger(s.suggestedQuantity)} {unit}
                 </span>

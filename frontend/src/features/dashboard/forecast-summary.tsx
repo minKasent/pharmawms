@@ -23,7 +23,7 @@ export async function ForecastSummaryCard() {
 
   return (
     <Card>
-      <CardHeader title="Dự báo & đề xuất nhập" description="Lần chạy gần nhất của mô hình dự báo nhu cầu" />
+      <CardHeader title="Dự báo và đề xuất nhập" />
       <CardBody>
         {latest ? (
           <dl className="grid grid-cols-2 gap-4 text-sm">
@@ -39,7 +39,7 @@ export async function ForecastSummaryCard() {
               <dd className="mt-1 font-medium">{formatDate(latest.asOfDate)}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Chân trời dự báo</dt>
+              <dt className="text-slate-500">Kỳ dự báo</dt>
               <dd className="mt-1 font-medium">{latest.horizonDays} ngày</dd>
             </div>
             <div>
@@ -51,7 +51,7 @@ export async function ForecastSummaryCard() {
         ) : (
           <EmptyState title="Chưa có lần dự báo nào" description="Chạy dự báo để nhận đề xuất nhập hàng." />
         )}
-        <div className="mt-5 flex items-center justify-between gap-3 rounded-lg bg-brand-50 px-4 py-3">
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
           <p className="text-sm text-brand-900">
             <span className="text-2xl font-semibold tabular-nums">{formatInteger(suggestions.totalElements)}</span> đề xuất nhập đang chờ xử lý
           </p>
@@ -61,7 +61,7 @@ export async function ForecastSummaryCard() {
         </div>
         <p className="mt-3 text-right text-sm">
           <Link href="/forecasting" className="font-medium text-brand-700 hover:underline">
-            Chi tiết mô hình & backtest
+            Xem kết quả dự báo
           </Link>
         </p>
       </CardBody>

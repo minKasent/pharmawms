@@ -62,6 +62,8 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
 
   const tokens = authTokensSchema.parse(await response.json());
   writeAuthCookies(await cookies(), tokens);
+  if (!parsed.data.next && parsed.data.username === "admin") redirect("/users");
+  if (!parsed.data.next && parsed.data.username === "muahang") redirect("/suggestions");
   redirect(safeReturnPath(parsed.data.next));
 }
 

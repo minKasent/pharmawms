@@ -5,6 +5,11 @@
 }
 
 @theme {
+  --color-slate-50: #f7f8f9;
+  --color-slate-100: #f1f3f5;
+  --color-slate-200: #dfe3e6;
+  --color-slate-500: #58636e;
+  --color-slate-900: #192126;
   --color-brand-50: #effaf8;
   --color-brand-100: #d6f2ed;
   --color-brand-500: #14a38b;
@@ -25,6 +30,18 @@ body {
 /* One consistent, visible focus ring for every interactive element. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   @apply outline-2 outline-offset-2 outline-brand-600;
+}
+
+html {
+  scroll-padding-top: 4rem;
+}
+
+button:enabled, summary {
+  cursor: pointer;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {

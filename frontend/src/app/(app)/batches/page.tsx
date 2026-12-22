@@ -22,7 +22,7 @@ import { backendGet } from "@/lib/api/backend";
 import { formatCompactCurrency, formatCurrency, formatInteger } from "@/lib/format";
 import { enumParam, positiveIntParam } from "@/lib/search-params";
 
-export const metadata: Metadata = { title: "Lô & hạn dùng" };
+export const metadata: Metadata = { title: "Lô và hạn dùng" };
 
 const FILTERABLE_STATUSES = BATCH_STATUSES.filter((status) => status !== "DISPOSED");
 const DISPOSABLE_STATUSES: readonly BatchStatus[] = ["EXPIRED", "ON_HOLD"];
@@ -192,7 +192,7 @@ export default function BatchesPage({ searchParams }: PageProps<"/batches">) {
   return (
     <>
       <PageHeader
-        title="Lô & hạn dùng"
+        title="Lô và hạn dùng"
         description="Các lô còn tồn, sắp xếp theo hạn dùng (thứ tự xuất FEFO). Lọc lô hết hạn hoặc tạm khóa để lập biên bản hủy."
       />
       <Suspense fallback={<LoadingCard label="Đang tải danh sách lô" rows={10} />}>

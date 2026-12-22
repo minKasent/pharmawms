@@ -21,7 +21,7 @@ export default function NewIssuePage({ searchParams }: PageProps<"/issues/new">)
     <>
       <PageHeader
         title="Lập phiếu xuất kho"
-        description="Hệ thống tự chọn lô theo FEFO (hết hạn trước – xuất trước), bỏ qua lô tạm khóa và lô không đủ hạn dùng còn lại."
+        description="Ưu tiên lô gần hết hạn nhất (FEFO). Bỏ qua lô bị khóa hoặc đã hết hạn."
       />
       <Suspense fallback={<LoadingCard label="Đang tải biểu mẫu" rows={6} />}>
         {searchParams.then((params) => (

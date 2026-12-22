@@ -13,7 +13,7 @@ export function NavSkeleton() {
   return (
     <div role="status" aria-label="Đang tải menu" className="space-y-2 px-3">
       {Array.from({ length: 8 }, (_, index) => (
-        <Skeleton key={index} className="h-8 bg-white/10" />
+        <Skeleton key={index} className="h-8 bg-slate-100" />
       ))}
     </div>
   );

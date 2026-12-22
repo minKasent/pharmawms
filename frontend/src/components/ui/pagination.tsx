@@ -13,10 +13,11 @@ type PaginationProps = {
 };
 
 export function Pagination({ page, totalPages, totalElements, hrefFor }: PaginationProps) {
+  if (page === 0 && totalPages <= 1) return null;
   const hasPrevious = page > 0;
   const hasNext = page + 1 < totalPages;
   return (
-    <nav aria-label="Phân trang" className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
+    <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
       <p>
         Trang {formatInteger(Math.min(page + 1, Math.max(totalPages, 1)))}/{formatInteger(Math.max(totalPages, 1))} ·{" "}
         {formatInteger(totalElements)} bản ghi

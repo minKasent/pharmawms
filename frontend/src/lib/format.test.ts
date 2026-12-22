@@ -10,9 +10,14 @@ import {
   formatInteger,
   formatPercent,
   formatShortDate,
+  normalizeText,
 } from "./format.ts";
 
 describe("format utilities", () => {
+  it("matches Vietnamese medicine names without accents and preserves lot codes", () => {
+    assert.equal(normalizeText("Thuốc Đỏ A-01"), "thuoc do a-01");
+  });
+
   it("returns placeholder for null or undefined values", () => {
     assert.equal(formatInteger(null), "—");
     assert.equal(formatDecimal(undefined), "—");

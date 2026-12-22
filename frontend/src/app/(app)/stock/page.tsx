@@ -124,7 +124,7 @@ export default function StockPage({ searchParams }: PageProps<"/stock">) {
         actions={
           <div className="no-print flex flex-wrap items-center gap-2">
             <ButtonLink href="/warehouses" variant="secondary">
-              Sơ đồ kho GSP 2D
+              Sơ đồ kho
             </ButtonLink>
             <ExportMovementsButton />
           </div>

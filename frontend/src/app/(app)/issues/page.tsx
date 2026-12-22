@@ -80,7 +80,7 @@ export default function IssuesPage({ searchParams }: PageProps<"/issues">) {
   return (
     <>
       <PageHeader
-        title="Xuất kho (FEFO)"
+        title="Xuất kho"
         description="Phiếu xuất cấp phát cho khoa/phòng; mỗi dòng được phân bổ vào các lô hết hạn sớm nhất."
         actions={
           <Suspense>

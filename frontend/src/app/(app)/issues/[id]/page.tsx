@@ -21,7 +21,9 @@ async function IssueView({ issueId }: { issueId: number }) {
     { label: "Nơi nhận", value: issue.destination },
     { label: "Thời gian", value: formatDateTime(issue.issuedAt) },
     { label: "Người xuất", value: issue.issuedByName ?? "—" },
-    { label: "Hạn dùng còn lại tối thiểu", value: `${formatInteger(issue.minRemainingShelfLifeDays)} ngày` },
+    ...(issue.minRemainingShelfLifeDays > 1
+      ? [{ label: "Hạn tối thiểu trên phiếu", value: `${formatInteger(issue.minRemainingShelfLifeDays)} ngày` }]
+      : []),
   ];
   return (
     <>
@@ -32,7 +34,7 @@ async function IssueView({ issueId }: { issueId: number }) {
       />
       <Card>
         <CardBody>
-          <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {facts.map((fact) => (
               <div key={fact.label}>
                 <dt className="text-slate-500">{fact.label}</dt>

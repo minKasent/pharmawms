@@ -5,10 +5,10 @@ export type Crumb = {
 
 const ROOT_LABELS: Record<string, string> = {
   stock: "Tồn kho",
-  warehouses: "Sơ đồ kho GSP",
-  batches: "Lô & hạn dùng",
+  warehouses: "Sơ đồ kho",
+  batches: "Lô và hạn dùng",
   receipts: "Nhập kho",
-  issues: "Xuất kho (FEFO)",
+  issues: "Xuất kho",
   "stock-takes": "Kiểm kê",
   disposals: "Hủy thuốc",
   forecasting: "Dự báo nhu cầu",

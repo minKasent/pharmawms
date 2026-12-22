@@ -145,7 +145,7 @@ export function ReceiptForm({ locations, suppliers }: Props) {
       <Card>
         <CardHeader
           title="Thuốc nhập kho"
-          description="Mỗi dòng là một lô. Hệ thống kiểm tra điều kiện bảo quản của vị trí và hạn dùng tối thiểu khi nhập (GSP)."
+          description="Mỗi lô nhập một dòng. Chọn lại cùng thuốc để thêm lô khác."
         />
         <CardBody className="space-y-4">
           <ProductPicker label="Thêm thuốc" queryKey="catalog" search={searchCatalog} onSelect={addProduct} />

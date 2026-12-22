@@ -7,6 +7,8 @@ Caddyfile text eol=lf
 *.yaml text eol=lf
 *.sql text eol=lf
 *.py text eol=lf
+# LightGBM uses byte offsets for tree boundaries.
+ai-service/models/**/model.txt text eol=lf
 *.java text eol=lf
 *.ts text eol=lf
 *.tsx text eol=lf

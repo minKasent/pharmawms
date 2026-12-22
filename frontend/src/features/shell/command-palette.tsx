@@ -24,6 +24,7 @@ import { z } from "zod";
 
 import type { Permission } from "@/features/auth/user";
 import { apiRequest } from "@/lib/api/client";
+import { normalizeText } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { formatInteger } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -52,7 +53,7 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "act-receipt-new",
-    label: "Lập phiếu nhập kho (GSP)",
+    label: "Lập phiếu nhập kho",
     subtitle: "Ghi nhận lô mới, hạn dùng, nhiệt độ bảo quản và kệ",
     href: "/receipts/new",
     category: "Thao tác nhanh",
@@ -132,7 +133,7 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "nav-warehouses",
-    label: "Sơ đồ kho GSP",
+    label: "Sơ đồ kho",
     subtitle: "Khu vực nhiệt độ (Kho mát, Kho lạnh 2–8°C, Kho thường) & kệ",
     href: "/warehouses",
     category: "Điều hướng trang",
@@ -142,7 +143,7 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "nav-batches",
-    label: "Lô & hạn dùng (Truy vết GSP)",
+    label: "Lô và hạn dùng",
     subtitle: "Quản lý vòng đời lô, tạm khóa/mở khóa và truy xuất nguồn gốc",
     href: "/batches",
     category: "Điều hướng trang",
@@ -163,7 +164,7 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   {
     id: "nav-suggestions",
     label: "Đề xuất nhập hàng (Chính sách s, S)",
-    subtitle: "Giải phẫu công thức đặt hàng và gộp đơn mua nháp theo NCC",
+    subtitle: "Xem lượng cần mua và lập đơn theo nhà cung cấp",
     href: "/suggestions",
     category: "Điều hướng trang",
     keywords: "de xuat nhap hang s S suggestions",
@@ -223,14 +224,6 @@ const quickProductHitSchema = z.object({
     }),
   ),
 });
-
-function normalizeText(input: string): string {
-  return input
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d");
-}
 
 export function CommandPalette({ permissions }: { permissions: Permission[] }) {
   const router = useRouter();

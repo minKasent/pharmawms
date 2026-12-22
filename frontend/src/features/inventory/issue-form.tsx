@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
@@ -22,19 +22,12 @@ import { issuePreviewSchema, issueSchema, productStockPageSchema } from "./schem
 
 const PREVIEW_DEBOUNCE_MS = 400;
 const PICKER_RESULT_LIMIT = 8;
-const MAX_SHELF_LIFE_DAYS = 3650;
 /** Preview only needs the lines; the backend still requires a non-blank destination. */
 const PREVIEW_DESTINATION = "Xem trước";
 const COMMON_DESTINATIONS = ["Nhà thuốc bệnh viện", "Khoa Nội tổng hợp", "Khoa Nhi", "Khoa Ngoại", "Khoa Cấp cứu"];
 
 const issueFormSchema = z.object({
   destination: z.string().trim().min(1, "Nhập nơi nhận (khoa/phòng).").max(200),
-  minRemainingShelfLifeDays: z
-    .number({ message: "Nhập số nguyên từ 1 đến 3.650." })
-    .int("Nhập số nguyên từ 1 đến 3.650.")
-    .min(1, "Tối thiểu 1 ngày.")
-    .max(MAX_SHELF_LIFE_DAYS, `Tối đa ${MAX_SHELF_LIFE_DAYS} ngày.`)
-    .optional(),
   note: z.string().trim().max(500).optional(),
   lines: z
     .array(
@@ -51,7 +44,7 @@ const issueFormSchema = z.object({
 });
 
 type IssuePayload = z.infer<typeof issueFormSchema>;
-type FieldErrors = Partial<Record<"destination" | "minRemainingShelfLifeDays" | "lines", string>>;
+type FieldErrors = Partial<Record<"destination" | "lines", string>>;
 
 type StockOption = ProductOption & { available: number };
 
@@ -79,57 +72,44 @@ function toValidLines(drafts: IssueLineDraft[]) {
     .filter((line) => Number.isInteger(line.quantity) && line.quantity > 0);
 }
 
-function optionalNumber(value: string): number | undefined {
-  return value.trim() === "" ? undefined : Number(value);
-}
-
-function validShelfLifeDays(value: string): number | undefined {
-  const trimmed = value.trim();
-  if (trimmed === "") return undefined;
-  const parsed = Number(trimmed);
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_SHELF_LIFE_DAYS ? parsed : undefined;
-}
-
 export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const ids = { destination: useId(), minDays: useId(), note: useId(), destinations: useId() };
+  const ids = { destination: useId(), note: useId(), destinations: useId() };
   const [destination, setDestination] = useState("");
-  const [minDays, setMinDays] = useState("");
   const [note, setNote] = useState("");
   const [drafts, setDrafts] = useState<IssueLineDraft[]>([]);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const idempotency = useRef<{ payload: string; key: string } | null>(null);
-  const preloadedSkuRef = useRef<string | null>(null);
+  const [preloadError, setPreloadError] = useState<string>();
 
   useEffect(() => {
-    if (!initialSku || preloadedSkuRef.current === initialSku) return;
-    preloadedSkuRef.current = initialSku;
+    if (!initialSku) return;
     const controller = new AbortController();
     searchStock(initialSku, controller.signal)
       .then((options) => {
-        const match = options.find((opt) => opt.sku === initialSku) ?? options[0];
+        if (controller.signal.aborted) return;
+        const match = options.find((opt) => opt.sku.toUpperCase() === initialSku.toUpperCase());
+        setPreloadError(match ? undefined : "Không tìm thấy đúng mã thuốc. Hãy chọn thuốc bên dưới.");
         if (match) {
           setDrafts((current) =>
             current.some((item) => item.product.id === match.id)
               ? current
-              : [...current, { key: randomId(), product: match, unitName: match.baseUnit, quantity: "10" }],
+              : [...current, { key: randomId(), product: match, unitName: match.baseUnit, quantity: "" }],
           );
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!controller.signal.aborted) setPreloadError("Chưa tải được thuốc. Hãy tìm lại theo mã bên dưới.");
+      });
     return () => controller.abort();
   }, [initialSku]);
 
   const lines = toValidLines(drafts);
-  const previewMinDays = validShelfLifeDays(minDays);
   // Debounce the serialized body: a fresh object every render would never settle.
-  const previewInput = JSON.stringify({ lines, minRemainingShelfLifeDays: previewMinDays });
+  const previewInput = JSON.stringify({ lines });
   const previewBody = useDebouncedValue(previewInput, PREVIEW_DEBOUNCE_MS);
-  const debouncedPayload = JSON.parse(previewBody) as {
-    lines: typeof lines;
-    minRemainingShelfLifeDays?: number;
-  };
+  const debouncedPayload = JSON.parse(previewBody) as { lines: typeof lines };
   const isDebouncing = previewInput !== previewBody;
 
   const preview = useQuery({
@@ -141,7 +121,6 @@ export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
         signal,
       }),
     enabled: debouncedPayload.lines.length > 0,
-    placeholderData: keepPreviousData,
   });
 
   const submit = useMutation({
@@ -165,15 +144,14 @@ export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canSubmit) return;
     const submittedLines = drafts.map((draft) => ({
       productId: draft.product.id,
       unitName: draft.unitName,
       quantity: draft.quantity.trim() === "" ? Number.NaN : Number(draft.quantity),
     }));
-    const minRemainingShelfLifeDays = optionalNumber(minDays);
     const parsed = issueFormSchema.safeParse({
       destination,
-      minRemainingShelfLifeDays,
       note: note || undefined,
       lines: submittedLines,
     });
@@ -191,6 +169,7 @@ export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
   }
 
   function addProduct(option: StockOption) {
+    setPreloadError(undefined);
     setDrafts((current) => [...current, { key: randomId(), product: option, unitName: option.baseUnit, quantity: "" }]);
   }
 
@@ -205,14 +184,15 @@ export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
     !preview.isFetching;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+    <form onSubmit={onSubmit} noValidate className="grid gap-6 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="space-y-6">
         <Card>
           <CardHeader title="Thông tin phiếu xuất" />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid gap-4">
             <Field id={ids.destination} label="Nơi nhận" error={fieldErrors.destination}>
               <Input
                 id={ids.destination}
+                placeholder="Chọn hoặc nhập tên khoa…"
                 list={ids.destinations}
                 value={destination}
                 onChange={(event) => setDestination(event.target.value)}
@@ -226,39 +206,23 @@ export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
                 ))}
               </datalist>
             </Field>
-            <Field
-              id={ids.minDays}
-              label="Hạn dùng còn lại tối thiểu (ngày)"
-              hint="Để trống để dùng mức mặc định của hệ thống."
-              error={fieldErrors.minRemainingShelfLifeDays}
-            >
-              <Input
-                id={ids.minDays}
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={MAX_SHELF_LIFE_DAYS}
-                value={minDays}
-                onChange={(event) => setMinDays(event.target.value)}
-                aria-describedby={describedBy(ids.minDays, fieldErrors.minRemainingShelfLifeDays)}
-              />
-            </Field>
-            <Field id={ids.note} label="Ghi chú" className="sm:col-span-2">
+            <Field id={ids.note} label="Ghi chú">
               <Textarea id={ids.note} rows={2} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
             </Field>
           </CardBody>
         </Card>
 
         <Card>
-          <CardHeader title="Thuốc cần xuất" description="Nhập theo đơn vị bất kỳ; hệ thống quy đổi về đơn vị cơ sở." />
+          <CardHeader title="Thuốc cần xuất" description="Chọn thuốc, đơn vị và số lượng. Kiểm tra lô trước khi xác nhận." />
           <CardBody>
+            {preloadError ? <Alert tone="warning">{preloadError}</Alert> : null}
             <ProductPicker label="Thêm thuốc" queryKey="stock" search={searchStock} onSelect={addProduct} excludeIds={selectedIds} />
           </CardBody>
           {drafts.length > 0 ? (
             <div className="overflow-x-auto border-t border-slate-100">
               <table className="w-full text-sm">
                 <caption className="sr-only">Các dòng thuốc trong phiếu xuất</caption>
-                <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 uppercase">
+                <thead className="bg-slate-50 text-left text-sm font-medium text-slate-600 max-sm:sr-only">
                   <tr>
                     <th scope="col" className="px-4 py-2.5 font-medium">
                       Thuốc
@@ -295,12 +259,12 @@ export function IssueForm({ initialSku }: { initialSku?: string } = {}) {
         </Card>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start" aria-label="Phân bổ lô theo FEFO">
+      <aside className="space-y-4 xl:sticky xl:top-20 xl:self-start" aria-label="Phân bổ lô theo FEFO">
         <Card>
           <CardHeader title="Phân bổ FEFO" description="Cập nhật tự động khi bạn sửa số lượng" />
           <CardBody>
             <IssuePreviewPanel
-              preview={preview.data}
+              preview={isDebouncing ? undefined : preview.data}
               isFetching={preview.isFetching}
               error={preview.error ? errorMessage(preview.error) : undefined}
               hasLines={lines.length > 0}

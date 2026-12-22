@@ -31,7 +31,7 @@ export function IssueLineRow({ line, onChange, onRemove }: Props) {
   const quantityId = `${line.key}-quantity`;
 
   return (
-    <tr>
+    <tr className="max-sm:grid max-sm:grid-cols-[1fr_1fr_auto] max-sm:px-2 max-sm:[&>td]:px-2 max-sm:[&>td:first-child]:col-span-3 max-sm:[&>td:last-child]:self-end">
       <td className="px-4 py-2.5 align-top">
         <p className="font-medium text-slate-900">{line.product.name}</p>
         <p className="text-xs text-slate-500">
@@ -39,10 +39,10 @@ export function IssueLineRow({ line, onChange, onRemove }: Props) {
         </p>
       </td>
       <td className="px-4 py-2.5 align-top">
-        <label htmlFor={unitId} className="sr-only">
-          Đơn vị tính cho {line.product.name}
+        <label htmlFor={unitId} className="mb-1 block text-xs text-slate-600 sm:sr-only">
+          Đơn vị<span className="sr-only"> cho {line.product.name}</span>
         </label>
-        <Select id={unitId} value={line.unitName} onChange={(event) => onChange({ ...line, unitName: event.target.value })} className="w-32">
+        <Select id={unitId} value={line.unitName} onChange={(event) => onChange({ ...line, unitName: event.target.value })} className="sm:w-32">
           {units.map((unit) => (
             <option key={unit.unitName} value={unit.unitName}>
               {unit.factorToBase === 1 ? unit.unitName : `${unit.unitName} (${formatInteger(unit.factorToBase)})`}
@@ -51,8 +51,8 @@ export function IssueLineRow({ line, onChange, onRemove }: Props) {
         </Select>
       </td>
       <td className="px-4 py-2.5 align-top">
-        <label htmlFor={quantityId} className="sr-only">
-          Số lượng {line.product.name}
+        <label htmlFor={quantityId} className="mb-1 block text-xs text-slate-600 sm:sr-only">
+          Số lượng<span className="sr-only"> {line.product.name}</span>
         </label>
         <Input
           id={quantityId}
@@ -63,7 +63,7 @@ export function IssueLineRow({ line, onChange, onRemove }: Props) {
           value={line.quantity}
           onChange={(event) => onChange({ ...line, quantity: event.target.value })}
           aria-invalid={isOverAvailable ? true : undefined}
-          className="w-28 text-right tabular-nums"
+          className="sm:w-28 text-right tabular-nums"
         />
         {factor !== 1 && baseQuantity > 0 ? (
           <p className="mt-1 text-xs text-slate-500 tabular-nums">

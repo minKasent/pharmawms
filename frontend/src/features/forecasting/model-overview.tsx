@@ -54,12 +54,12 @@ function SummaryTiles({ model }: { model: ModelInfo }) {
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <MetricTile label="WAPE của mô hình" value={formatPercent(overall.model.wape)} hint="Sai số tuyệt đối theo tỷ trọng; càng thấp càng tốt" emphasis />
       <MetricTile
-        label="WAPE baseline tốt nhất"
+        label="WAPE phương pháp đối chứng tốt nhất"
         value={best ? formatPercent(overall[best].wape) : "—"}
         hint={best ? baselineLabel[best] : undefined}
       />
       <MetricTile
-        label="Cải thiện so với baseline"
+        label="Mức giảm sai số so với đối chứng"
         value={formatPercent(overall.wapeImprovementVsBestBaseline)}
         hint="Mức giảm WAPE tương đối"
         emphasis
@@ -162,50 +162,62 @@ export async function ModelOverview() {
 
   return (
     <div className="space-y-6">
-      <SummaryTiles model={model} />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader
-            title="Backtest walk-forward so với baseline"
-            description={`${folds.length} lần cắt; mỗi lần huấn luyện trên dữ liệu trước ngày cắt và dự báo ${model.horizonDays} ngày tiếp theo chưa từng thấy.`}
-          />
-          <CardBody className="space-y-6">
-            <BarList
-              label="WAPE theo phương pháp, càng thấp càng tốt"
-              items={METHODS.map((method) => ({
-                key: method,
-                label: methodLabel(method),
-                value: overall[method].wape ?? 0,
-                display: formatPercent(overall[method].wape),
-                highlight: method === "model",
-              }))}
-            />
-          </CardBody>
-          <MethodMetricsTable overall={overall} />
-        </Card>
-        <Card>
-          <CardHeader title="Đặc trưng ảnh hưởng nhiều nhất" description="Tỷ trọng mức giảm sai số (gain) khi mô hình dùng đặc trưng" />
-          <CardBody>
-            <BarList
-              label="Tầm quan trọng của đặc trưng"
-              items={model.featureImportance.slice(0, TOP_FEATURES).map((feature, index) => ({
-                key: feature.feature,
-                label: feature.label,
-                value: feature.share,
-                display: formatPercent(feature.share),
-                highlight: index === 0,
-              }))}
-            />
-          </CardBody>
-        </Card>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-5 py-4">
+        <div>
+          <h2 className="font-semibold">Kiểm tra dự báo trên dữ liệu cũ</h2>
+          <p className="mt-1 text-sm text-slate-600">{formatInteger(model.productCount)} mặt hàng · dữ liệu đến {formatDate(model.asOfDate)} · dự báo {model.horizonDays} ngày</p>
+        </div>
+        <p className="text-sm">Sai số WAPE <strong className="ml-1 text-lg tabular-nums">{formatPercent(overall.model.wape)}</strong></p>
       </div>
-      <Card>
-        <CardHeader
-          title="Chi tiết từng lần cắt"
-          description={`Mô hình ${model.modelVersion} · huấn luyện lúc ${formatDateTime(model.trainedAt)} · dữ liệu đến ${formatDate(model.asOfDate)} · ${formatInteger(model.trainingRows)} dòng · ${formatInteger(model.productCount)} thuốc`}
-        />
-        <FoldTable folds={folds} />
-      </Card>
+      <details>
+        <summary className="py-1 text-sm font-medium text-brand-800">So sánh các phương pháp và xem cách đánh giá</summary>
+        <div className="mt-4 space-y-5">
+          <SummaryTiles model={model} />
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader
+                title="Sai số theo phương pháp"
+                description={`${folds.length} lần cắt; mỗi lần huấn luyện trên dữ liệu trước ngày cắt và dự báo ${model.horizonDays} ngày tiếp theo chưa từng thấy.`}
+              />
+              <CardBody className="space-y-6">
+                <BarList
+                  label="WAPE theo phương pháp, càng thấp càng tốt"
+                  items={METHODS.map((method) => ({
+                    key: method,
+                    label: methodLabel(method),
+                    value: overall[method].wape ?? 0,
+                    display: formatPercent(overall[method].wape),
+                    highlight: method === "model",
+                  }))}
+                />
+              </CardBody>
+              <MethodMetricsTable overall={overall} />
+            </Card>
+            <Card>
+              <CardHeader title="Đặc trưng ảnh hưởng nhiều nhất" description="Tỷ trọng mức giảm sai số (gain) khi mô hình dùng đặc trưng" />
+              <CardBody>
+                <BarList
+                  label="Tầm quan trọng của đặc trưng"
+                  items={model.featureImportance.slice(0, TOP_FEATURES).map((feature, index) => ({
+                    key: feature.feature,
+                    label: feature.label,
+                    value: feature.share,
+                    display: formatPercent(feature.share),
+                    highlight: index === 0,
+                  }))}
+                />
+              </CardBody>
+            </Card>
+          </div>
+          <Card>
+            <CardHeader
+              title="Kết quả từng đợt kiểm tra"
+              description={`Mô hình ${model.modelVersion} · huấn luyện lúc ${formatDateTime(model.trainedAt)} · dữ liệu đến ${formatDate(model.asOfDate)} · ${formatInteger(model.trainingRows)} dòng · ${formatInteger(model.productCount)} thuốc`}
+            />
+            <FoldTable folds={folds} />
+          </Card>
+        </div>
+      </details>
     </div>
   );
 }
