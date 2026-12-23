@@ -663,6 +663,8 @@ def to_sql(sim: Simulation, reset: bool) -> str:
     if reset:
         parts.append(TRUNCATE_SQL)
     for table in TABLE_ORDER:
+        if not sim.t.rows.get(table):
+            continue
         columns = sim.t.columns[table]
         parts.append(f"COPY {table} ({', '.join(columns)}) FROM STDIN;")
         parts.extend("\t".join(copy_value(v) for v in row) for row in sim.t.rows[table])

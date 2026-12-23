@@ -12,7 +12,7 @@ from app.config import Settings
 from app.registry import ModelRegistry
 from app.schemas import JobStatus, TrainingJob
 from app.service import MAX_JOBS, ForecastingService
-from seed import TET_DATES as SEED_TET_DATES, Simulation, interpolated_strength
+from seed import TET_DATES as SEED_TET_DATES, Simulation, interpolated_strength, to_sql
 
 
 def test_tet_dates_match_and_cover_2021_to_2032():
@@ -31,6 +31,9 @@ def test_seed_simulation_updates_purchase_order_line_received_quantity_and_verif
     users = {"thukho": 3, "muahang": 4, "duocsi": 2}
     sim = Simulation(seed=2026, days=180, today=date(2026, 10, 12), users=users)
     sim.run()  # calls verify() internally
+    sql = to_sql(sim, reset=False)
+    assert "COPY purchasing.purchase_order_line " in sql
+    assert ("COPY inventory.disposal " in sql) == bool(sim.t.rows.get("inventory.disposal"))
 
     pol_cols = sim.t.columns["purchasing.purchase_order_line"]
     rec_col = pol_cols.index("received_quantity")
