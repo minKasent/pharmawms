@@ -43,7 +43,7 @@ export function ExportMovementsButton() {
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
       <Button type="button" variant="secondary" disabled={isPending} onClick={() => void handleExport()}>
-        {isPending ? "Đang xuất CSV…" : "Xuất sổ cái CSV (TT 11/2025)"}
+        {isPending ? "Đang xuất CSV…" : "Xuất sổ cái CSV"}
       </Button>
       {error ? (
         <span role="alert" className="text-xs font-medium text-red-600">

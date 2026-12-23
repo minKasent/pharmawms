@@ -95,7 +95,7 @@ export default function ReceiptsPage({ searchParams }: PageProps<"/receipts">) {
     <>
       <PageHeader
         title="Nhập kho"
-        description="Phiếu nhập theo đơn mua hoặc nhập trực tiếp; mỗi dòng tạo hoặc bổ sung một lô thuốc."
+        description="Tra cứu phiếu nhập trực tiếp và phiếu nhận hàng theo đơn mua."
         actions={
           <Suspense>
             <NewReceiptAction />

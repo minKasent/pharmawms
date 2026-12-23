@@ -11,7 +11,6 @@ import PackagePlus from "lucide-react/dist/esm/icons/package-plus";
 import Pill from "lucide-react/dist/esm/icons/pill";
 import Search from "lucide-react/dist/esm/icons/search";
 import ShoppingCart from "lucide-react/dist/esm/icons/shopping-cart";
-import Sparkles from "lucide-react/dist/esm/icons/sparkles";
 import Trash2 from "lucide-react/dist/esm/icons/trash-2";
 import Truck from "lucide-react/dist/esm/icons/truck";
 import Users from "lucide-react/dist/esm/icons/users";
@@ -34,7 +33,7 @@ type CommandAction = {
   label: string;
   subtitle: string;
   href: string;
-  category: "Thao tác nhanh" | "Điều hướng trang";
+  category: "Thao tác nhanh" | "Trang";
   keywords: string;
   icon: LucideIcon;
   anyOf: Permission[];
@@ -43,8 +42,8 @@ type CommandAction = {
 const COMMAND_ACTIONS: readonly CommandAction[] = [
   {
     id: "act-issue-new",
-    label: "Lập phiếu xuất kho (FEFO)",
-    subtitle: "Tự động phân bổ lô hết hạn sớm nhất trước",
+    label: "Lập phiếu xuất kho",
+    subtitle: "Ưu tiên lô đủ điều kiện có hạn dùng gần nhất (FEFO)",
     href: "/issues/new",
     category: "Thao tác nhanh",
     keywords: "xuat kho fefo tao phieu xuat issue new",
@@ -54,7 +53,7 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   {
     id: "act-receipt-new",
     label: "Lập phiếu nhập kho",
-    subtitle: "Ghi nhận lô mới, hạn dùng, nhiệt độ bảo quản và kệ",
+    subtitle: "Nhập số lô, hạn dùng, số lượng và vị trí kệ",
     href: "/receipts/new",
     category: "Thao tác nhanh",
     keywords: "nhap kho gsp tao phieu nhap receipt new",
@@ -63,8 +62,8 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "act-po-new",
-    label: "Tạo đơn mua hàng mới (PO)",
-    subtitle: "Khởi tạo đơn đặt hàng gửi nhà cung cấp dược phẩm",
+    label: "Tạo đơn mua hàng",
+    subtitle: "Chọn nhà cung cấp và thêm thuốc vào đơn nháp",
     href: "/purchase-orders/new",
     category: "Thao tác nhanh",
     keywords: "tao don mua hang po purchase order new",
@@ -73,8 +72,8 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "act-stocktake-new",
-    label: "Tạo đợt kiểm kê kho mới",
-    subtitle: "Chụp ảnh tồn sổ sách và đếm thực tế từng lô trên kệ",
+    label: "Lập phiếu kiểm kê",
+    subtitle: "Chọn khu vực và đối chiếu số lượng từng lô",
     href: "/stock-takes/new",
     category: "Thao tác nhanh",
     keywords: "kiem ke kho stock take new",
@@ -83,8 +82,8 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "act-product-new",
-    label: "Thêm thuốc mới vào danh mục",
-    subtitle: "Khai báo hoạt chất, đơn vị quy đổi, phân loại ABC/VEN",
+    label: "Thêm thuốc vào danh mục",
+    subtitle: "Nhập hoạt chất, đơn vị tính và điều kiện bảo quản",
     href: "/products/new",
     category: "Thao tác nhanh",
     keywords: "them thuoc moi danh muc product new",
@@ -93,8 +92,8 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "act-batches-expired",
-    label: "Lọc các lô đã hết hạn cần xử lý hủy",
-    subtitle: "Danh sách lô trạng thái EXPIRED để lập biên bản tiêu hủy",
+    label: "Lô đã hết hạn",
+    subtitle: "Xem số lượng còn lại và vị trí từng lô",
     href: "/batches?status=EXPIRED",
     category: "Thao tác nhanh",
     keywords: "lo het han huy thuoc expired batches",
@@ -103,8 +102,8 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "act-batches-near",
-    label: "Lọc các lô cận hạn ≤ 90 ngày",
-    subtitle: "Danh sách lô sắp hết hạn cần ưu tiên xuất FEFO",
+    label: "Lô sắp hết hạn",
+    subtitle: "Xem các lô sẽ hết hạn trong 90 ngày tới",
     href: "/batches?expiringWithinDays=90",
     category: "Thao tác nhanh",
     keywords: "lo can han 90 ngay near expiry fefo",
@@ -113,20 +112,20 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "nav-dashboard",
-    label: "Tổng quan kho",
-    subtitle: "KPI tồn kho, biểu đồ xuất 30 ngày & bản đồ nhiệt hạn dùng",
+    label: "Tổng quan",
+    subtitle: "Xem giá trị tồn kho, lượng xuất và các lô cần kiểm tra",
     href: "/",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "tong quan dashboard trang chu",
     icon: LayoutDashboard,
     anyOf: ["DASHBOARD_READ"],
   },
   {
     id: "nav-stock",
-    label: "Tồn kho theo mặt hàng",
-    subtitle: "Tra cứu tồn thực tế, khả dụng, cận hạn và thẻ kho sổ cái",
+    label: "Tồn kho",
+    subtitle: "Tra cứu số lượng còn trong kho và số lượng có thể xuất",
     href: "/stock",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "ton kho stock the kho",
     icon: Boxes,
     anyOf: ["STOCK_READ"],
@@ -134,9 +133,9 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   {
     id: "nav-warehouses",
     label: "Sơ đồ kho",
-    subtitle: "Khu vực nhiệt độ (Kho mát, Kho lạnh 2–8°C, Kho thường) & kệ",
+    subtitle: "Tìm theo thuốc, số lô hoặc mã kệ",
     href: "/warehouses",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "so do kho gsp ke khu vuc warehouses",
     icon: Warehouse,
     anyOf: ["STOCK_READ"],
@@ -144,49 +143,49 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   {
     id: "nav-batches",
     label: "Lô và hạn dùng",
-    subtitle: "Quản lý vòng đời lô, tạm khóa/mở khóa và truy xuất nguồn gốc",
+    subtitle: "Xem hạn dùng, trạng thái và lịch sử từng lô",
     href: "/batches",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "lo han dung truy vet gsp batches",
     icon: CalendarClock,
     anyOf: ["STOCK_READ"],
   },
   {
     id: "nav-forecasting",
-    label: "Dự báo nhu cầu AI (LightGBM)",
-    subtitle: "Dự báo chuỗi thời gian P10/P50/P90, WAPE, MASE & Benchmark (s, S)",
+    label: "Dự báo nhu cầu",
+    subtitle: "Xem sai số dự báo và lịch sử các lần chạy",
     href: "/forecasting",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "du bao nhu cau ai lightgbm forecasting",
     icon: ChartLine,
     anyOf: ["FORECAST_READ"],
   },
   {
     id: "nav-suggestions",
-    label: "Đề xuất nhập hàng (Chính sách s, S)",
+    label: "Đề xuất nhập",
     subtitle: "Xem lượng cần mua và lập đơn theo nhà cung cấp",
     href: "/suggestions",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "de xuat nhap hang s S suggestions",
-    icon: Sparkles,
+    icon: ShoppingCart,
     anyOf: ["FORECAST_READ"],
   },
   {
     id: "nav-pos",
-    label: "Đơn mua hàng (PO)",
-    subtitle: "Theo dõi đơn nháp, phê duyệt, gửi NCC và nhận hàng từng phần",
+    label: "Đơn mua hàng",
+    subtitle: "Theo dõi tiến độ duyệt đơn và nhận hàng",
     href: "/purchase-orders",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "don mua hang po purchase orders",
     icon: ShoppingCart,
     anyOf: ["PURCHASE_ORDER_READ"],
   },
   {
     id: "nav-suppliers",
-    label: "Nhà cung cấp dược phẩm",
-    subtitle: "Danh bạ nhà cung cấp, thời gian giao hàng (Lead time) & MOQ",
+    label: "Nhà cung cấp",
+    subtitle: "Xem thông tin liên hệ, bảng giá và thời gian giao hàng",
     href: "/suppliers",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "nha cung cap suppliers",
     icon: Truck,
     anyOf: ["PURCHASE_ORDER_READ"],
@@ -194,19 +193,19 @@ const COMMAND_ACTIONS: readonly CommandAction[] = [
   {
     id: "nav-products",
     label: "Danh mục thuốc",
-    subtitle: "Thông tin dược chất, dạng bào chế, quy cách đóng gói",
+    subtitle: "Tra cứu hoạt chất, dạng bào chế và quy cách đóng gói",
     href: "/products",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "danh muc thuoc products catalog",
     icon: Pill,
     anyOf: ["CATALOG_READ"],
   },
   {
     id: "nav-users",
-    label: "Quản trị người dùng & RBAC",
-    subtitle: "Tạo tài khoản, cấp quyền và khóa/mở người dùng",
+    label: "Người dùng",
+    subtitle: "Tạo tài khoản, chọn vai trò hoặc khóa tài khoản",
     href: "/users",
-    category: "Điều hướng trang",
+    category: "Trang",
     keywords: "nguoi dung users admin rbac",
     icon: Users,
     anyOf: ["USER_MANAGE"],
@@ -353,7 +352,7 @@ export function CommandPalette({ permissions }: { permissions: Permission[] }) {
         className="inline-flex h-9 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/90 px-3 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-800"
       >
         <Search aria-hidden="true" className="size-3.5 text-slate-400" />
-        <span className="max-md:hidden">Tìm thuốc, lô, thao tác nhanh…</span>
+        <span className="max-md:hidden">Tìm thuốc hoặc chức năng…</span>
         <span className="md:hidden">Tìm nhanh…</span>
         <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 shadow-2xs max-sm:hidden">
           Ctrl K
@@ -364,7 +363,7 @@ export function CommandPalette({ permissions }: { permissions: Permission[] }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Bảng điều khiển và tìm kiếm nhanh"
+          aria-label="Tìm nhanh"
           className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/45 px-4 pt-16 pb-6 backdrop-blur-[2px] sm:pt-24"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
@@ -388,7 +387,7 @@ export function CommandPalette({ permissions }: { permissions: Permission[] }) {
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Gõ tên thuốc, mã SKU, hoạt chất hoặc lệnh (VD: xuất kho, nhập kho, dự báo)…"
+                placeholder="Nhập tên thuốc, mã thuốc hoặc tên chức năng…"
                 className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
               {productSearch.isFetching ? (

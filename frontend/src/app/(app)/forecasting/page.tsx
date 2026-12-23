@@ -102,7 +102,7 @@ export default function ForecastingPage({ searchParams }: PageProps<"/forecastin
           </Suspense>
         </Card>
         <details>
-          <summary className="py-2 text-sm font-medium text-brand-800">Tham khảo mô phỏng trong báo cáo tốt nghiệp</summary>
+          <summary className="py-2 text-sm font-medium text-brand-800">Kết quả mô phỏng 4 cách đặt hàng</summary>
           <PolicyBenchmarkCard />
         </details>
       </div>

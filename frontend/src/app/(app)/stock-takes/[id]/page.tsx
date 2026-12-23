@@ -45,7 +45,7 @@ async function DetailView({ stockTakeId }: { stockTakeId: number }) {
       </nav>
       <PageHeader
         title={`Phiếu ${header.code}`}
-        description="Snapshot tồn theo lô tại thời điểm lập phiếu; duyệt sẽ ghi điều chỉnh vào sổ cái."
+        description="Số tồn trên phiếu là số liệu lúc lập. Sau khi duyệt, hệ thống ghi chênh lệch vào sổ kho."
         actions={
           <>
             <Badge tone={status.tone}>{status.label}</Badge>

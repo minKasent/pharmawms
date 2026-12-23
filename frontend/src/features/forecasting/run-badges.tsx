@@ -16,7 +16,7 @@ export function RunStatusBadge({ status }: { status: ForecastRun["status"] }) {
 export function ForecastSourceBadge({ source }: { source: ForecastRun["source"] }) {
   if (!source) return null;
   return source === "AI" ? (
-    <Badge tone="brand">AI · LightGBM</Badge>
+    <Badge tone="brand">LightGBM</Badge>
   ) : (
     <Badge tone="warning">Dự phòng · Trung bình trượt</Badge>
   );

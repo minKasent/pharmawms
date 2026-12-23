@@ -69,8 +69,8 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
     <Dialog
       open={batchId !== null}
       onClose={onClose}
-      title={`Hồ sơ truy vết lô GSP ${batch?.lotNumber ?? lotNumber ?? ""}`}
-      description="Truy xuất nguồn gốc từ lúc nhập kho, vị trí kệ lưu trữ đến từng phiếu xuất và mô phỏng phạm vi thu hồi khẩn cấp."
+      title={`Truy vết lô ${batch?.lotNumber ?? lotNumber ?? ""}`}
+      description="Xem vị trí, số lượng còn lại và chứng từ liên quan đến lô thuốc."
       className="max-w-4xl"
       footer={
         <Button type="button" variant="secondary" onClick={onClose}>
@@ -89,12 +89,11 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
           <Alert tone="danger">{errorMessage(query.error)}</Alert>
         ) : data && batch ? (
           <>
-            {/* 1. Batch Passport */}
             <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-3">
                 <div>
                   <span className="text-xs font-semibold tracking-wider text-brand-700 uppercase">
-                    Hộ chiếu Lô thuốc GSP (Batch Passport)
+                    Thông tin lô thuốc
                   </span>
                   <h3 className="mt-0.5 text-base font-semibold text-slate-900">
                     <Link href={`/products/${batch.productId}`} className="hover:underline" onClick={onClose}>
@@ -117,7 +116,7 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
                   <dd className="mt-0.5 font-medium text-slate-800">{formatDate(batch.manufactureDate)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Hạn dùng & thời hạn còn lại</dt>
+                  <dt className="text-xs text-slate-500">Hạn dùng</dt>
                   <dd className="mt-0.5">
                     <ExpiryCell expiryDate={batch.expiryDate} daysToExpiry={batch.daysToExpiry} />
                   </dd>
@@ -136,19 +135,18 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
               ) : null}
             </section>
 
-            {/* 2. GSP Recall Impact Simulator */}
             <section className="space-y-3 rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-semibold text-slate-900">
-                    Mô phỏng Phong tỏa & Thu hồi Khẩn cấp (GSP Recall Impact Assessment)
+                    Thông tin phục vụ thu hồi
                   </h4>
                   <p className="text-xs text-slate-600">
-                    Đối chiếu cân bằng lượng nhập – xuất – tồn để khoanh vùng vị trí kệ cần khóa và các đơn vị đã nhận thuốc.
+                    Kiểm tra các kệ còn hàng. Mở từng phiếu xuất để xem nơi nhận thuốc.
                   </p>
                 </div>
                 <Badge tone={batch.onHand > 0 ? "warning" : "neutral"}>
-                  {batch.onHand > 0 ? `Cần phong tỏa ${formatInteger(batch.onHand)} ${unit}` : "Đã hết tồn tại kho"}
+                  {batch.onHand > 0 ? `Còn ${formatInteger(batch.onHand)} ${unit}` : "Đã hết hàng"}
                 </Badge>
               </div>
 
@@ -160,22 +158,22 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
                   </p>
                 </div>
                 <div className="rounded-lg border border-amber-200 bg-white p-3">
-                  <p className="text-xs text-slate-500">Đang lưu kho cần phong tỏa</p>
+                  <p className="text-xs text-slate-500">Còn trong kho</p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-amber-800">
                     {formatInteger(batch.onHand)} <span className="text-xs font-normal text-slate-500">{unit}</span>
                   </p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <p className="text-xs text-slate-500">Đã xuất ra ngoài</p>
+                  <p className="text-xs text-slate-500">Đã xuất</p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-brand-700">
                     {formatInteger(data.totalIssued)} <span className="text-xs font-normal text-slate-500">{unit}</span>
                   </p>
                   <p className="text-xs text-slate-500">Qua {formatInteger(data.affectedIssueCount)} phiếu xuất</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <p className="text-xs text-slate-500">Đã hủy / Điều chỉnh kiểm kê</p>
+                  <p className="text-xs text-slate-500">Hủy và điều chỉnh</p>
                   <p className="mt-1 text-sm font-semibold tabular-nums text-slate-800">
-                    Hủy: {formatInteger(data.totalDisposed)} · ĐC:{" "}
+                    Hủy: {formatInteger(data.totalDisposed)} · Điều chỉnh:{" "}
                     {data.totalAdjusted > 0 ? `+${formatInteger(data.totalAdjusted)}` : formatInteger(data.totalAdjusted)} {unit}
                   </p>
                 </div>
@@ -183,7 +181,7 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
 
               <div className="grid gap-3 pt-1 sm:grid-cols-2">
                 <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <p className="text-xs font-semibold text-slate-700">Vị trí kệ đang lưu trữ lô này</p>
+                  <p className="text-xs font-semibold text-slate-700">Kệ còn hàng</p>
                   {activeBalances.length === 0 ? (
                     <p className="mt-1.5 text-xs text-slate-500">Không còn hàng trên kệ.</p>
                   ) : (
@@ -204,10 +202,10 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
 
                 <div className="rounded-lg border border-slate-200 bg-white p-3">
                   <p className="text-xs font-semibold text-slate-700">
-                    Phiếu xuất đã phân bổ lô này ({formatInteger(issueVouchers.length)})
+                    Phiếu xuất liên quan ({formatInteger(issueVouchers.length)})
                   </p>
                   {issueVouchers.length === 0 ? (
-                    <p className="mt-1.5 text-xs text-slate-500">Lô này chưa từng được xuất ra ngoài.</p>
+                    <p className="mt-1.5 text-xs text-slate-500">Chưa có phiếu xuất cho lô này.</p>
                   ) : (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {issueVouchers.map((voucher) => (
@@ -226,11 +224,10 @@ export function BatchTraceabilityDialog({ batchId, lotNumber, onClose }: DialogP
               </div>
             </section>
 
-            {/* 3. Chronological Ledger Timeline */}
             <section className="overflow-hidden rounded-xl border border-slate-200">
               <div className="border-b border-slate-100 bg-slate-50 px-4 py-2.5">
                 <h4 className="text-sm font-semibold text-slate-900">
-                  Dòng thời gian Biến động Sổ cái của Lô ({formatInteger(data.movements.length)} bút toán)
+                  Lịch sử biến động ({formatInteger(data.movements.length)} bút toán)
                 </h4>
               </div>
               <Table caption="Lịch sử biến động sổ cái của lô thuốc">

@@ -78,7 +78,7 @@ async function OrderTable({ status, page }: { status?: PurchaseOrderStatus; page
                   </Link>
                   {order.source === "SUGGESTION" ? (
                     <span className="ml-2">
-                      <Badge tone="violet">AI</Badge>
+                      <Badge tone="violet">Từ đề xuất</Badge>
                     </span>
                   ) : null}
                 </Td>
@@ -120,7 +120,7 @@ export default function PurchaseOrdersPage({ searchParams }: PageProps<"/purchas
     <>
       <PageHeader
         title="Đơn mua hàng"
-        description="Quy trình: nháp → chờ duyệt → đã duyệt → gửi nhà cung cấp → nhận hàng. Người lập không được tự duyệt đơn."
+        description="Theo dõi đơn từ lúc lập đến khi nhận hàng. Người lập đơn không được tự duyệt."
         actions={
           <Suspense>
             <NewOrderAction />

@@ -51,7 +51,7 @@ describe("modelInfoSchema", () => {
     const parsed = modelInfoSchema.parse(basePayload);
     assert.equal(parsed.backtest.overall.bestBaseline, "seasonalNaive");
     assert.deepEqual(parsed.backtest.folds, []);
-    assert.equal(baselineLabel.seasonal_naive, "Seasonal Naive (cùng kỳ năm trước)");
+    assert.equal(baselineLabel.seasonal_naive, "Lượng xuất cùng kỳ năm trước");
     assert.equal(baselineLabel.moving_average_91, "Trung bình trượt 91 ngày");
   });
 
@@ -67,7 +67,7 @@ describe("modelInfoSchema", () => {
       },
     });
     assert.equal(parsed.backtest.overall.bestBaseline, "seasonalNaive");
-    assert.equal(baselineLabel.seasonalNaive, "Seasonal Naive (cùng kỳ năm trước)");
+    assert.equal(baselineLabel.seasonalNaive, "Lượng xuất cùng kỳ năm trước");
     assert.equal(baselineLabel.movingAverage91, "Trung bình trượt 91 ngày");
   });
 });

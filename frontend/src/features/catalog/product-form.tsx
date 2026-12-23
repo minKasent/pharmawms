@@ -232,7 +232,7 @@ export function ProductForm({ categories, product }: Props) {
       </Card>
 
       <Card>
-        <CardHeader title="Phân loại & bảo quản" description="Điều kiện bảo quản quyết định vị trí được phép cất khi nhập kho (GSP)." />
+        <CardHeader title="Phân loại và bảo quản" description="Khi nhập kho, chỉ chọn được vị trí phù hợp với điều kiện bảo quản của thuốc." />
         <CardBody className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field id="product-category" label="Nhóm thuốc">
             <Select id="product-category" value={draft.categoryId} onChange={(event) => set("categoryId", event.target.value)}>

@@ -20,7 +20,7 @@ async function FormGate() {
 export default function NewStockTakePage() {
   return (
     <>
-      <PageHeader title="Lập phiếu kiểm kê" description="Chọn khu vực; hệ thống khóa snapshot tồn tại thời điểm tạo phiếu." />
+      <PageHeader title="Lập phiếu kiểm kê" description="Chọn khu vực cần kiểm kê. Phiếu ghi lại số tồn lúc lập." />
       <Suspense fallback={<LoadingCard label="Đang tải khu vực" rows={4} />}>
         <FormGate />
       </Suspense>

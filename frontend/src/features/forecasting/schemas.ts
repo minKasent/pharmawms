@@ -65,10 +65,10 @@ export type Baseline = (typeof BASELINES)[number];
 export type CanonicalBaseline = "naive" | "seasonalNaive" | "movingAverage91";
 
 export const baselineLabel: Record<Baseline, string> = {
-  naive: "Naive (28 ngày gần nhất)",
-  seasonalNaive: "Seasonal Naive (cùng kỳ năm trước)",
+  naive: "Lượng xuất 28 ngày gần nhất",
+  seasonalNaive: "Lượng xuất cùng kỳ năm trước",
   movingAverage91: "Trung bình trượt 91 ngày",
-  seasonal_naive: "Seasonal Naive (cùng kỳ năm trước)",
+  seasonal_naive: "Lượng xuất cùng kỳ năm trước",
   moving_average_91: "Trung bình trượt 91 ngày",
 };
 

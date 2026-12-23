@@ -28,19 +28,19 @@ function PositionBar({ suggestion }: { suggestion: Suggestion }) {
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-brand-600" aria-hidden="true" />
-          Vị thế tồn IP = {formatInteger(inventoryPosition)}
+          Tồn tính đặt hàng = {formatInteger(inventoryPosition)}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-brand-100 ring-1 ring-brand-500 ring-inset" aria-hidden="true" />
-          Lượng đặt Q = {formatInteger(suggestedQuantity)}
+          Lượng đề xuất = {formatInteger(suggestedQuantity)}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-0.5 bg-amber-500" aria-hidden="true" />
-          Điểm đặt hàng s = {formatInteger(reorderPoint)}
+          Ngưỡng đặt hàng s = {formatInteger(reorderPoint)}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-0.5 bg-slate-700" aria-hidden="true" />
-          Mức tối đa S = {formatInteger(orderUpToLevel)}
+          Mức tồn mục tiêu S = {formatInteger(orderUpToLevel)}
         </span>
       </figcaption>
     </figure>
@@ -68,7 +68,7 @@ export function SuggestionBreakdown({ suggestion: s }: { suggestion: Suggestion 
       <dl className="space-y-2.5">
         <Step term="Nhu cầu dự báo" formula="d, σ">
           {s.forecastQuantity != null && s.horizonDays
-            ? `${formatInteger(s.forecastQuantity)} ${unit} / ${s.horizonDays} ngày → `
+            ? `${formatInteger(s.forecastQuantity)} ${unit} / ${s.horizonDays} ngày ·`
             : ""}
           d = {formatDecimal(s.dailyDemand)}/ngày, σ sai số = {formatDecimal(s.dailyErrorStd)}
         </Step>
@@ -78,17 +78,17 @@ export function SuggestionBreakdown({ suggestion: s }: { suggestion: Suggestion 
         <Step term="Tồn kho an toàn" formula="SS = z·√(P·σ² + d²·σL²)">
           {formatInteger(s.safetyStock)} {unit} · mức phục vụ {formatPercent(s.serviceLevel)} (nhóm {s.abcClass})
         </Step>
-        <Step term="Điểm đặt hàng" formula="s = d·P + SS">
+        <Step term="Ngưỡng đặt hàng" formula="s = d·P + SS">
           {formatInteger(s.reorderPoint)} {unit}
         </Step>
-        <Step term="Mức tối đa" formula="S = s + d·R">
+        <Step term="Mức tồn mục tiêu" formula="S = s + d·R">
           {formatInteger(s.orderUpToLevel)} {unit}
         </Step>
-        <Step term="Vị thế tồn" formula="IP = tồn dùng được + đang về">
+        <Step term="Tồn tính đặt hàng" formula="IP = dùng kịp + đang về">
           {formatInteger(s.usableOnHand)} + {formatInteger(s.onOrder)} = {formatInteger(s.inventoryPosition)} {unit}
-          {s.atRiskQuantity > 0 ? ` (đã loại ${formatInteger(s.atRiskQuantity)} sắp hết hạn)` : ""}
+          {s.atRiskQuantity > 0 ? ` (dự kiến không dùng kịp ${formatInteger(s.atRiskQuantity)} ${unit})` : ""}
         </Step>
-        <Step term="Lượng đề xuất" formula="Q = S − IP ↑ quy cách, MOQ">
+        <Step term="Lượng đề xuất" formula="Sau khi xét hạn dùng, quy cách và mức mua tối thiểu">
           {formatInteger(s.suggestedQuantity)} {unit}
           {s.cappedByShelfLife ? " · đã giới hạn để kịp dùng trước hạn" : ""}
         </Step>

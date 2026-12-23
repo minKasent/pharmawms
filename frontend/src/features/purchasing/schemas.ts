@@ -46,7 +46,7 @@ export const poStatusLabel: Record<PurchaseOrderStatus, { label: string; tone: T
 export const PO_SOURCES = ["MANUAL", "SUGGESTION"] as const;
 export const poSourceLabel: Record<(typeof PO_SOURCES)[number], string> = {
   MANUAL: "Lập thủ công",
-  SUGGESTION: "Từ đề xuất AI",
+  SUGGESTION: "Từ đề xuất nhập",
 };
 
 export const purchaseOrderSummarySchema = z.object({

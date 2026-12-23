@@ -56,7 +56,7 @@ function BarcodeSvg({ value }: { value: string }) {
       viewBox={`0 0 ${totalUnits} 48`}
       className="h-14 w-full"
       role="img"
-      aria-label={`Mã vạch định danh lô ${value}`}
+      aria-label={`Mã vạch minh họa cho lô ${value}`}
       preserveAspectRatio="none"
     >
       {rects.map((rect) => (
@@ -76,15 +76,14 @@ export function BatchLabelDialog({
   if (!data) return null;
 
   const compactExp = data.expiryDate.replaceAll("-", "").slice(2, 8);
-  const gs1String = `(01)${data.sku}(17)${compactExp}(10)${data.lotNumber}`;
   const rawBarcodePayload = `${data.sku}|${data.lotNumber}|${compactExp}`;
 
   return (
     <Dialog
       open={data !== null}
       onClose={onClose}
-      title={`Tem nhãn định danh lô GSP · ${data.lotNumber}`}
-      description="Nhãn nhiệt chuẩn GSP dán trên thùng/hộp thuốc để quản lý vị trí kệ và kiểm soát xuất kho FEFO."
+      title={`Tem lô thuốc · ${data.lotNumber}`}
+      description="Đối chiếu số lô, hạn dùng và vị trí kệ trước khi in."
       className="max-w-lg"
       footer={
         <>
@@ -101,7 +100,7 @@ export function BatchLabelDialog({
         <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2">
           <div>
             <p className="text-[10px] font-bold tracking-widest text-slate-600 uppercase">
-              KHO DƯỢC BỆNH VIỆN · NHÃN KIỂM SOÁT LÔ GSP
+              KHO DƯỢC · TEM LÔ THUỐC
             </p>
             <p className="mt-0.5 text-base font-bold text-slate-950">{data.productName}</p>
           </div>
@@ -116,22 +115,22 @@ export function BatchLabelDialog({
             <dd className="font-mono text-sm font-bold text-slate-900">{data.sku}</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Số lô sản xuất (LOT)</dt>
+            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Số lô</dt>
             <dd className="font-mono text-sm font-bold text-slate-900">{data.lotNumber}</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Hạn dùng (EXP)</dt>
+            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Hạn dùng</dt>
             <dd className="text-sm font-bold text-red-700 tabular-nums">{formatDate(data.expiryDate)}</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Ngày sản xuất (MFG)</dt>
+            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Ngày sản xuất</dt>
             <dd className="text-sm font-medium text-slate-800 tabular-nums">
               {data.manufactureDate ? formatDate(data.manufactureDate) : "Theo hồ sơ lô"}
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Vị trí lưu kệ (LOC)</dt>
-            <dd className="font-mono text-sm font-bold text-brand-800">{data.locationCode || "KHO-CHINH"}</dd>
+            <dt className="text-[10px] font-semibold text-slate-500 uppercase">Vị trí kệ</dt>
+            <dd className="font-mono text-sm font-bold text-brand-800">{data.locationCode || "Chưa ghi nhận"}</dd>
           </div>
           {data.quantity != null ? (
             <div>
@@ -145,7 +144,7 @@ export function BatchLabelDialog({
 
         <div className="mt-3 space-y-1.5 text-center">
           <BarcodeSvg value={rawBarcodePayload} />
-          <p className="font-mono text-[11px] font-semibold tracking-wider text-slate-700">{gs1String}</p>
+          <p className="text-xs text-slate-700">Mã vạch minh họa, chưa dùng để quét.</p>
         </div>
       </div>
     </Dialog>

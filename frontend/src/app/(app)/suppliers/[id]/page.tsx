@@ -68,7 +68,7 @@ async function SupplierView({ supplierId }: { supplierId: number }) {
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Bảng giá" description="Quy cách đóng gói, MOQ và đơn giá theo đơn vị cơ sở." />
+        <CardHeader title="Bảng giá" description="Quy cách đóng gói, số lượng đặt tối thiểu (MOQ) và đơn giá theo đơn vị cơ sở." />
         <SupplierTermsPanel supplierId={supplier.id} terms={terms} canManage={canManage} />
       </Card>
     </>

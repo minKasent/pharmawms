@@ -52,7 +52,7 @@ export function NewStockTakeForm({ warehouses }: Props) {
       <Card>
         <CardHeader
           title="Chọn khu vực"
-          description="Hệ thống chụp snapshot tồn theo từng lô tại mọi vị trí trong khu. Mỗi khu chỉ có một phiếu đang mở."
+          description="Phiếu liệt kê từng lô theo vị trí kệ. Mỗi khu chỉ được mở một phiếu tại một thời điểm."
         />
         <CardBody>
           <Field id={zoneId} label="Khu vực">

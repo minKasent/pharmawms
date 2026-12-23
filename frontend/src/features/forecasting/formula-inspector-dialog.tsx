@@ -70,11 +70,10 @@ function WhatIfSandbox({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            5. Thử thay đổi nhu cầu và thời gian giao hàng
+            5. Mô phỏng lượng cần bù
           </h3>
           <p className="text-xs text-slate-600">
-            Kéo thanh trượt để kiểm chứng sự thay đổi tức thời của tồn an toàn <code>SS</code>, điểm đặt hàng{" "}
-            <code>s</code> và lượng đặt <code>Q</code>.
+            Đổi nhu cầu, thời gian giao hoặc mức phục vụ để tính lại. Tồn tính đặt hàng giữ nguyên. Kết quả chưa xét hạn dùng lô mới, quy cách đóng gói và mức mua tối thiểu.
           </p>
         </div>
         {isModified ? (
@@ -90,7 +89,7 @@ function WhatIfSandbox({
             Khôi phục mặc định
           </button>
         ) : (
-          <Badge tone="info">Kịch bản gốc</Badge>
+          <Badge tone="info">Thông số ban đầu</Badge>
         )}
       </div>
 
@@ -98,7 +97,7 @@ function WhatIfSandbox({
         <div>
           <div className="flex items-center justify-between text-xs">
             <label htmlFor="whatif-demand" className="font-medium text-slate-700">
-              Biến động cầu dự báo (Δd̂)
+              Thay đổi nhu cầu
             </label>
             <span
               className={cn(
@@ -120,7 +119,7 @@ function WhatIfSandbox({
             className="mt-2 w-full accent-indigo-600"
           />
           <p className="mt-1 text-[11px] text-slate-500">
-            Cầu mới: <strong className="tabular-nums">{formatDecimal(sim.simulatedDailyDemand)}</strong> {unit}/ngày
+            Nhu cầu mới: <strong className="tabular-nums">{formatDecimal(sim.simulatedDailyDemand)}</strong> {unit}/ngày
           </p>
         </div>
 
@@ -142,12 +141,12 @@ function WhatIfSandbox({
             className="mt-2 w-full accent-indigo-600"
           />
           <p className="mt-1 text-[11px] text-slate-500">
-            Chu kỳ bảo vệ P = L + R: <strong className="tabular-nums">{sim.protectionDays}</strong> ngày
+            Thời gian cần dự trữ: <strong className="tabular-nums">{sim.protectionDays}</strong> ngày
           </p>
         </div>
 
         <div>
-          <span className="block text-xs font-medium text-slate-700">Mức độ phục vụ (CSL)</span>
+          <span className="block text-xs font-medium text-slate-700">Mức phục vụ</span>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {SERVICE_LEVEL_TIERS.map((tier) => {
               const active = simServiceLevel === tier.value;
@@ -173,7 +172,7 @@ function WhatIfSandbox({
 
       <div className="grid gap-2.5 sm:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-          <p className="text-[11px] text-slate-500">Tồn an toàn mô phỏng (SS&apos;)</p>
+          <p className="text-[11px] text-slate-500">Tồn an toàn</p>
           <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">
             {formatInteger(sim.safetyStock)} {unit}
           </p>
@@ -183,7 +182,7 @@ function WhatIfSandbox({
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-          <p className="text-[11px] text-slate-500">Điểm đặt hàng mới (s&apos;)</p>
+          <p className="text-[11px] text-slate-500">Ngưỡng đặt hàng</p>
           <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">
             {formatInteger(sim.reorderPoint)} {unit}
           </p>
@@ -193,7 +192,7 @@ function WhatIfSandbox({
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-          <p className="text-[11px] text-slate-500">Mức đặt mục tiêu mới (S&apos;)</p>
+          <p className="text-[11px] text-slate-500">Mức tồn mục tiêu</p>
           <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">
             {formatInteger(sim.orderUpToLevel)} {unit}
           </p>
@@ -208,7 +207,7 @@ function WhatIfSandbox({
         </div>
 
         <div className="rounded-lg border border-slate-300 bg-slate-50/70 p-2.5">
-          <p className="text-[11px] font-semibold text-slate-900">Lượng cần đặt mô phỏng (Q&apos;)</p>
+          <p className="text-[11px] font-semibold text-slate-900">Lượng cần bù trước khi xét điều kiện mua</p>
           <p className="mt-0.5 text-base font-bold text-slate-950 tabular-nums">
             {formatInteger(sim.rawOrderQty)} {unit}
           </p>
@@ -289,28 +288,28 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-4">
               <div className="rounded-lg bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">Hạng ABC · Mức phục vụ SL</p>
+                <p className="text-xs text-slate-500">Nhóm ABC và mức phục vụ</p>
                 <p className="mt-1 text-base font-bold text-slate-900">
-                  Hạng {s.abcClass} · {formatPercent(s.serviceLevel)}
+                  Nhóm {s.abcClass} · {formatPercent(s.serviceLevel)}
                 </p>
                 <p className="text-xs text-slate-500">Hệ số z ≈ {zScoreFor(s.serviceLevel)}</p>
               </div>
               <div className="rounded-lg bg-slate-50 p-3">
                 <p className="text-xs text-slate-500">Chu kỳ rà soát (R)</p>
                 <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">{s.reviewPeriodDays} ngày</p>
-                <p className="text-xs text-slate-500">Định kỳ kiểm tra đặt hàng</p>
+                <p className="text-xs text-slate-500">Khoảng cách giữa hai lần xét mua</p>
               </div>
               <div className="rounded-lg bg-slate-50 p-3">
                 <p className="text-xs text-slate-500">Thời gian giao hàng (L ± σL)</p>
                 <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
                   {formatDecimal(s.leadTimeDays)} ± {formatDecimal(s.leadTimeStdDays)} ngày
                 </p>
-                <p className="text-xs text-slate-500">Theo hợp đồng nhà cung cấp</p>
+                <p className="text-xs text-slate-500">Trung bình ± độ lệch chuẩn</p>
               </div>
               <div className="rounded-lg border border-brand-200 bg-brand-50/50 p-3">
-                <p className="text-xs text-brand-800">Chu kỳ bảo vệ (P = L + R)</p>
+                <p className="text-xs text-brand-800">Thời gian cần dự trữ (P)</p>
                 <p className="mt-1 text-base font-bold text-brand-900 tabular-nums">{formatDecimal(protection)} ngày</p>
-                <p className="text-xs text-brand-700">Khoảng thời gian cần phủ tồn</p>
+                <p className="text-xs text-brand-700">Thời gian giao + chu kỳ rà soát</p>
               </div>
             </div>
           </section>
@@ -338,14 +337,14 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
                 <p className="font-mono text-[11px] text-slate-500">z·√(P·σd² + d̂²·σL²)</p>
               </div>
               <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
-                <p className="text-xs text-amber-900">Điểm đặt hàng (s = ROP)</p>
+                <p className="text-xs text-amber-900">Ngưỡng đặt hàng (s)</p>
                 <p className="mt-1 text-base font-bold text-amber-900 tabular-nums">
                   {formatInteger(s.reorderPoint)} {unit}
                 </p>
                 <p className="font-mono text-[11px] text-amber-800">s = d̂·P + SS</p>
               </div>
               <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
-                <p className="text-xs text-slate-900">Mức đặt mục tiêu (S)</p>
+                <p className="text-xs text-slate-900">Mức tồn mục tiêu (S)</p>
                 <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
                   {formatInteger(s.orderUpToLevel)} {unit}
                 </p>
@@ -362,33 +361,33 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
               </h3>
               <Badge tone={s.atRiskQuantity > 0 ? "warning" : "success"}>
                 {s.atRiskQuantity > 0
-                  ? `Loại ${formatInteger(s.atRiskQuantity)} ${unit} cận hạn khỏi IP`
-                  : "100% tồn kho dùng kịp trước hạn"}
+                  ? `Dự kiến dư ${formatInteger(s.atRiskQuantity)} ${unit} khi hết hạn`
+                  : "Dự kiến dùng kịp trước hạn"}
               </Badge>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <p className="text-xs text-slate-500">Tổng tồn vật lý khả dụng</p>
+                <p className="text-xs text-slate-500">Tồn khả dụng</p>
                 <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
                   {formatInteger(totalPhysicalOnHand)} {unit}
                 </p>
               </div>
               <div className="rounded-lg border border-amber-200 bg-white p-3">
-                <p className="text-xs text-amber-800">Dự kiến không dùng kịp (−)</p>
+                <p className="text-xs text-amber-800">Dự kiến không dùng kịp</p>
                 <p className="mt-1 text-base font-bold text-amber-700 tabular-nums">
                   −{formatInteger(s.atRiskQuantity)} {unit}
                 </p>
-                <p className="text-[11px] text-slate-500">Không kịp xuất theo tốc độ d̂</p>
+                <p className="text-[11px] text-slate-500">Theo lượng xuất dự báo</p>
               </div>
               <div className="rounded-lg border border-emerald-200 bg-white p-3">
-                <p className="text-xs text-emerald-800">Tồn thực dùng kịp + Đang về</p>
+                <p className="text-xs text-emerald-800">Dùng kịp + đang về</p>
                 <p className="mt-1 text-base font-bold text-emerald-700 tabular-nums">
                   {formatInteger(s.usableOnHand)} + {formatInteger(s.onOrder)} {unit}
                 </p>
               </div>
               <div className="rounded-lg border border-brand-300 bg-brand-50 p-3">
-                <p className="text-xs font-semibold text-brand-900">Vị thế tồn hiệu dụng (IP)</p>
+                <p className="text-xs font-semibold text-brand-900">Tồn tính đặt hàng</p>
                 <p className="mt-1 text-lg font-bold text-brand-900 tabular-nums">
                   {formatInteger(s.inventoryPosition)} {unit}
                 </p>
@@ -400,7 +399,7 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
 
             {s.atRiskQuantity > 0 ? (
               <p className="rounded-lg border border-amber-200 bg-amber-100/70 px-3 py-2 text-xs text-amber-900">
-                Với nhu cầu dự báo {formatDecimal(s.dailyDemand)} {unit}/ngày, dự kiến còn {formatInteger(s.atRiskQuantity)} {unit} chưa dùng hết khi tới hạn. Lượng này được trừ khi tính số cần mua.
+                Với nhu cầu dự báo {formatDecimal(s.dailyDemand)} {unit}/ngày, dự kiến còn {formatInteger(s.atRiskQuantity)} {unit} chưa dùng hết khi tới hạn. Khi tính lượng cần mua, hệ thống chỉ cộng phần dùng kịp với hàng đang về.
               </p>
             ) : null}
           </section>
@@ -418,7 +417,7 @@ export function FormulaInspectorDialog({ suggestion: s, onClose, onApplyQuantity
                 </p>
                 {s.cappedByShelfLife ? (
                   <p className="text-xs font-medium text-amber-800">
-                    Đã giảm lượng đề xuất theo thời gian có thể sử dụng lô mới.
+                    Hạn dùng dự kiến của lô mới giới hạn lượng đề xuất.
                   </p>
                 ) : null}
               </div>

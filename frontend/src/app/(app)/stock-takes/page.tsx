@@ -82,7 +82,7 @@ export default function StockTakesPage() {
     <>
       <PageHeader
         title="Kiểm kê kho"
-        description="Chụp snapshot tồn theo khu → nhập số thực tế → gửi duyệt → điều chỉnh sổ cái. Người lập không được tự duyệt."
+        description="Đối chiếu số đếm thực tế với số tồn trên sổ. Người lập phiếu không được tự duyệt."
         actions={
           <Suspense>
             <NewAction />

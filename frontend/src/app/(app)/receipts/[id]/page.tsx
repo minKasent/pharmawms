@@ -94,7 +94,7 @@ async function ReceiptView({ receiptId }: { receiptId: number }) {
                 <Td numeric>{formatCurrency(line.quantity * line.unitCost)}</Td>
                 <Td className="no-print text-right">
                   <BatchLabelButton
-                    label="In tem GSP"
+                    label="In tem"
                     data={{
                       productName: line.productName,
                       sku: line.sku,

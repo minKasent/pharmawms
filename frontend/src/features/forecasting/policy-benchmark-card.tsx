@@ -14,7 +14,7 @@ type PolicyRow = {
 const POLICIES: readonly PolicyRow[] = [
   {
     code: "P0",
-    name: "Min/Max cố định 14–42 ngày",
+    name: "Ngưỡng cố định 14–42 ngày",
     fillRateText: "96,11%",
     stockoutDays: 387,
     expiredWasteValue: 860_339_950,
@@ -22,7 +22,7 @@ const POLICIES: readonly PolicyRow[] = [
   },
   {
     code: "P1",
-    name: "(R, s, S) + Moving Average 28/91 ngày",
+    name: "Trung bình trượt 28 và 91 ngày",
     fillRateText: "98,04%",
     stockoutDays: 173,
     expiredWasteValue: 269_926_120,
@@ -30,7 +30,7 @@ const POLICIES: readonly PolicyRow[] = [
   },
   {
     code: "P2",
-    name: "(R, s, S) + LightGBM",
+    name: "LightGBM",
     fillRateText: "98,63%",
     stockoutDays: 109,
     expiredWasteValue: 113_511_900,
@@ -38,7 +38,7 @@ const POLICIES: readonly PolicyRow[] = [
   },
   {
     code: "P3",
-    name: "(R, s, S) + LightGBM và hạn dùng",
+    name: "LightGBM và hạn dùng",
     fillRateText: "99,66%",
     stockoutDays: 43,
     expiredWasteValue: 1_601_450,
@@ -73,7 +73,7 @@ export function PolicyBenchmarkCard() {
         </TBody>
       </Table>
       <CardBody className="text-sm text-slate-600">
-        Kịch bản cũ loại lô còn dưới 90 ngày khỏi tồn có thể xuất. Giá trị này không phải chi phí tiêu hủy thực tế.
+        Mô phỏng loại các lô còn hạn dưới 90 ngày khỏi lượng có thể xuất. Trên kho hiện tại, mốc này chỉ dùng để cảnh báo.
       </CardBody>
     </Card>
   );

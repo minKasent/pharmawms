@@ -73,12 +73,12 @@ function downloadSuggestionsCsv(suggestions: Suggestion[], quantityOf: (s: Sugge
     "Nhóm ABC",
     "Nhà cung cấp",
     "ĐVT",
-    "Cầu dự báo/ngày",
+    "Nhu cầu dự báo mỗi ngày",
     "Tồn an toàn (SS)",
-    "Điểm đặt hàng (s)",
-    "Mức mục tiêu (S)",
-    "Vị trí tồn (IP)",
-    "Tồn cận hạn loại trừ",
+    "Ngưỡng đặt hàng (s)",
+    "Mức tồn mục tiêu (S)",
+    "Tồn tính đặt hàng (IP)",
+    "Dự kiến không dùng kịp trước hạn",
     "Số ngày đủ dùng",
     "Lượng đề xuất (Q)",
   ];
@@ -221,7 +221,7 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-brand-50/60 px-5 py-3">
           <p className="text-sm text-brand-900" aria-live="polite">
             {selectedRows.size > 0
-              ? `Đã chọn ${selectedRows.size} đề xuất → tạo ${supplierCount} đơn nháp (mỗi nhà cung cấp một đơn)`
+              ? `Đã chọn ${selectedRows.size} đề xuất, dự kiến tạo ${supplierCount} đơn nháp (mỗi nhà cung cấp một đơn)`
               : "Chọn thuốc và kiểm tra số lượng. Mỗi nhà cung cấp sẽ có một đơn nháp."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -258,7 +258,7 @@ export function SuggestionTable({ suggestions, canOrder, isOpenList }: Props) {
         </div>
       ) : null}
 
-      <Table caption="Đề xuất nhập hàng, khẩn cấp nhất trước">
+      <Table caption="Đề xuất nhập hàng">
         <THead>
           <tr>
             {isSelectable ? (

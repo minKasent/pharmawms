@@ -92,7 +92,7 @@ export default function SuggestionsPage({ searchParams }: PageProps<"/suggestion
     <>
       <PageHeader
         title="Đề xuất nhập hàng"
-        description="Kiểm tra lượng cần mua khi tồn có thể dùng và hàng đang về không vượt ngưỡng đặt hàng."
+        description="Xem các thuốc có lượng tồn dùng kịp cộng với hàng đang về bằng hoặc thấp hơn ngưỡng đặt hàng."
       />
       <Suspense fallback={<LoadingCard label="Đang tải đề xuất" rows={10} />}>
         {searchParams.then((params) => (

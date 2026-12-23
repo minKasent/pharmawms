@@ -30,7 +30,7 @@ async function SupplierTable() {
         <tr>
           <Th>Nhà cung cấp</Th>
           <Th>Liên hệ</Th>
-          <Th numeric>Lead time (ngày)</Th>
+          <Th numeric>Thời gian giao (ngày)</Th>
           <Th>Trạng thái</Th>
           <Th>
             <span className="sr-only">Chi tiết</span>
@@ -82,7 +82,7 @@ export default function SuppliersPage() {
     <>
       <PageHeader
         title="Nhà cung cấp"
-        description="Thông tin liên hệ, lead time mặc định và bảng giá (quy cách, MOQ, đơn giá) dùng khi lập đơn mua."
+        description="Tra cứu thông tin liên hệ, thời gian giao hàng và bảng giá của từng nhà cung cấp."
         actions={
           <Suspense>
             <NewSupplierAction />

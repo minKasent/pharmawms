@@ -9,27 +9,17 @@ import { formatDate, formatDateTime, formatDecimal, formatInteger, formatPercent
 import { BarList } from "./bar-list";
 import {
   type BacktestFold,
-  type Baseline,
   type CanonicalBaseline,
   type Metrics,
   type ModelInfo,
-  baselineLabel as schemaBaselineLabel,
+  baselineLabel,
   modelInfoSchema,
 } from "./schemas";
 
 const NOT_TRAINED = 404;
 const AI_UNAVAILABLE = 503;
 const TOP_FEATURES = 10;
-const MODEL_LABEL = "LightGBM (mô hình AI)";
-
-export const baselineLabel: Record<Baseline, string> = {
-  ...schemaBaselineLabel,
-  naive: "Naive (28 ngày gần nhất)",
-  seasonalNaive: "Seasonal Naive (cùng kỳ năm trước)",
-  movingAverage91: "Trung bình trượt 91 ngày",
-  seasonal_naive: "Seasonal Naive (cùng kỳ năm trước)",
-  moving_average_91: "Trung bình trượt 91 ngày",
-};
+const MODEL_LABEL = "LightGBM";
 
 const CANONICAL_BASELINES: readonly CanonicalBaseline[] = ["naive", "seasonalNaive", "movingAverage91"];
 type Method = "model" | CanonicalBaseline;
@@ -37,8 +27,8 @@ const METHODS: readonly Method[] = ["model", ...CANONICAL_BASELINES];
 const methodLabel = (method: Method) => (method === "model" ? MODEL_LABEL : baselineLabel[method]);
 const methodShortLabel: Record<Method, string> = {
   model: "LightGBM",
-  naive: "Naive",
-  seasonalNaive: "Seasonal naive",
+  naive: "28 ngày gần nhất",
+  seasonalNaive: "Cùng kỳ năm trước",
   movingAverage91: "TB trượt 91 ngày",
 };
 
@@ -52,7 +42,7 @@ function SummaryTiles({ model }: { model: ModelInfo }) {
   const best = overall.bestBaseline;
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <MetricTile label="WAPE của mô hình" value={formatPercent(overall.model.wape)} hint="Sai số tuyệt đối theo tỷ trọng; càng thấp càng tốt" emphasis />
+      <MetricTile label="WAPE của mô hình" value={formatPercent(overall.model.wape)} hint="Tổng sai số tuyệt đối chia cho tổng lượng xuất" emphasis />
       <MetricTile
         label="WAPE phương pháp đối chứng tốt nhất"
         value={best ? formatPercent(overall[best].wape) : "—"}
@@ -61,18 +51,18 @@ function SummaryTiles({ model }: { model: ModelInfo }) {
       <MetricTile
         label="Mức giảm sai số so với đối chứng"
         value={formatPercent(overall.wapeImprovementVsBestBaseline)}
-        hint="Mức giảm WAPE tương đối"
+        hint="Giá trị âm nghĩa là sai số tăng"
         emphasis
       />
-      <MetricTile label="MASE" value={formatDecimal(overall.model.mase)} hint="< 1: tốt hơn dự báo naive" />
-      <MetricTile label="Độ lệch (bias)" value={formatSignedPercent(overall.model.bias)} hint="Dương: dự báo cao hơn thực tế" />
+      <MetricTile label="MASE" value={formatDecimal(overall.model.mase)} hint="Dưới 1 nghĩa là sai số thấp hơn mức tham chiếu" />
+      <MetricTile label="Độ lệch (bias)" value={formatSignedPercent(overall.model.bias)} hint="Giá trị dương nghĩa là dự báo cao hơn thực tế" />
     </dl>
   );
 }
 
 function MethodMetricsTable({ overall }: { overall: Record<Method, Metrics> }) {
   return (
-    <Table caption="Chỉ số sai số tổng hợp của mô hình và các baseline">
+    <Table caption="Sai số của mô hình và các phương pháp đối chứng">
       <THead>
         <tr>
           <Th>Phương pháp</Th>
@@ -113,11 +103,11 @@ function bestMethodOf(fold: BacktestFold): Method | undefined {
 
 function FoldTable({ folds }: { folds: BacktestFold[] }) {
   return (
-    <Table caption="WAPE theo từng lần cắt dữ liệu của backtest">
+    <Table caption="WAPE theo từng đợt kiểm tra">
       <THead>
         <tr>
-          <Th>Lần cắt</Th>
-          <Th>Ngày cắt</Th>
+          <Th>Đợt</Th>
+          <Th>Mốc dữ liệu</Th>
           <Th numeric>Dòng huấn luyện</Th>
           <Th numeric>Dòng kiểm tra</Th>
           {METHODS.map((method) => (
@@ -154,7 +144,7 @@ export async function ModelOverview() {
   if (!model) {
     return (
       <Alert tone="warning" title="Chưa có thông tin mô hình">
-        Mô hình chưa được huấn luyện hoặc dịch vụ AI đang không phản hồi. Các lượt dự báo sẽ dùng phương án dự phòng (trung bình trượt).
+        Chưa có mô hình hoặc dịch vụ dự báo chưa phản hồi. Hệ thống sẽ dùng trung bình trượt để dự báo.
       </Alert>
     );
   }
@@ -177,7 +167,7 @@ export async function ModelOverview() {
             <Card className="lg:col-span-2">
               <CardHeader
                 title="Sai số theo phương pháp"
-                description={`${folds.length} lần cắt; mỗi lần huấn luyện trên dữ liệu trước ngày cắt và dự báo ${model.horizonDays} ngày tiếp theo chưa từng thấy.`}
+                description={`${folds.length} đợt kiểm tra. Mỗi đợt dùng dữ liệu trước mốc đã chọn để dự báo ${model.horizonDays} ngày tiếp theo.`}
               />
               <CardBody className="space-y-6">
                 <BarList
@@ -194,7 +184,7 @@ export async function ModelOverview() {
               <MethodMetricsTable overall={overall} />
             </Card>
             <Card>
-              <CardHeader title="Đặc trưng ảnh hưởng nhiều nhất" description="Tỷ trọng mức giảm sai số (gain) khi mô hình dùng đặc trưng" />
+              <CardHeader title="Các yếu tố mô hình sử dụng" description="Tỷ lệ đóng góp của từng yếu tố vào mức giảm sai số khi huấn luyện" />
               <CardBody>
                 <BarList
                   label="Tầm quan trọng của đặc trưng"

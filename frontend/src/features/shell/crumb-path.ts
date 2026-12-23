@@ -16,7 +16,7 @@ const ROOT_LABELS: Record<string, string> = {
   "purchase-orders": "Đơn mua hàng",
   suppliers: "Nhà cung cấp",
   products: "Danh mục thuốc",
-  users: "Người dùng & RBAC",
+  users: "Người dùng",
 };
 
 const ACTION_LABELS: Record<string, string> = {

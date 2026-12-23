@@ -34,7 +34,7 @@ export default function UsersPage() {
     <>
       <PageHeader
         title="Người dùng"
-        description="Tài khoản theo vai trò (RBAC). Không thể tự khóa hoặc hạ quyền chính mình."
+        description="Quản lý tài khoản theo vai trò. Bạn không thể tự khóa tài khoản hoặc hạ quyền của mình."
       />
       <Suspense fallback={<LoadingCard label="Đang tải người dùng" rows={6} />}>
         <UsersView />

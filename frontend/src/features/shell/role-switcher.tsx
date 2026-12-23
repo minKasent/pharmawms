@@ -37,7 +37,7 @@ const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   {
     username: "admin",
     roleLabel: "Quản trị hệ thống",
-    scopeHint: "Quản lý tài khoản · Phân quyền RBAC · Khóa/Mở người dùng",
+    scopeHint: "Quản lý tài khoản và vai trò",
     dotColor: "bg-amber-500",
   },
 ];
@@ -102,12 +102,12 @@ export function RoleSwitcher({ currentUsername }: { currentUsername: string }) {
       {open ? (
         <div
           role="menu"
-          aria-label="Chọn vai trò trình diễn"
+          aria-label="Chọn vai trò dùng thử"
           className="absolute right-0 z-40 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-2 shadow-xl"
         >
           <div className="border-b border-slate-100 px-2.5 py-1.5">
             <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Chuyển nhanh phân quyền (RBAC Demo)
+              Dùng thử theo vai trò
             </p>
           </div>
           <div className="mt-1 space-y-1">

@@ -42,7 +42,7 @@ async function PurchaseOrderView({ orderId }: { orderId: number }) {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Đơn mua {order.code}</h1>
             <PoStatusBadge status={order.status} />
-            {order.source === "SUGGESTION" ? <Badge tone="violet">Từ đề xuất AI</Badge> : null}
+            {order.source === "SUGGESTION" ? <Badge tone="violet">Từ đề xuất nhập</Badge> : null}
           </div>
           {order.note ? <p className="text-sm text-slate-600">{order.note}</p> : null}
         </div>

@@ -1,14 +1,16 @@
 <p align="center">
-  <img src="frontend/public/logo-banner.svg" alt="PharmaWMS — Hệ thống Quản lý Kho Dược GSP & Dự báo Nhu cầu AI" width="100%" />
+  <img src="frontend/public/logo-banner.svg" alt="PharmaWMS · Quản lý kho thuốc và dự báo nhu cầu" width="100%" />
 </p>
 
-# PharmaWMS — Hệ thống Quản lý Kho Dược GSP & Dự báo Nhu cầu AI
+# PharmaWMS · Quản lý kho thuốc và dự báo nhu cầu
 
 [![PharmaWMS CI/CD Pipeline](https://github.com/minKasent/pharmawms/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/minKasent/pharmawms/actions/workflows/ci-cd.yml)
 [![Live Production](https://img.shields.io/badge/Production-https%3A%2F%2Fminkas.tech-0e8573)](https://minkas.tech)
 [![Swagger OpenAPI 3.1](https://img.shields.io/badge/OpenAPI_3.1-Swagger_UI-2563eb)](https://minkas.tech/swagger-ui/index.html)
 
-Hệ thống quản lý kho thuốc bệnh viện đạt chuẩn **Thực hành tốt bảo quản thuốc (GSP — Thông tư 36/2018/TT-BYT & Thông tư 11/2025/TT-BYT)**: kiểm soát nhiệt độ khu vực bảo quản, phân bổ xuất kho **FEFO** chống tranh chấp đồng thời, truy vết hộ chiếu lô & thu hồi khẩn cấp, kết hợp **AI dự báo nhu cầu (LightGBM Tweedie + SHAP)** và **tối ưu hóa đặt hàng định kỳ $(R, s, S)$ có xét hạn dùng (Expiry-Aware Inventory Position)**.
+PharmaWMS theo dõi thuốc theo lô, hạn dùng và vị trí kệ. Khi xuất, hệ thống ưu tiên lô đủ điều kiện có hạn dùng gần nhất (FEFO). Khi lập kế hoạch mua, hệ thống kết hợp dự báo lượng xuất trong 28 ngày với lượng dự kiến dùng kịp và hàng đang về. Nhân viên mua hàng lập đơn, dược sĩ phụ trách duyệt.
+
+Đồ án tham khảo hướng dẫn thực hành tốt bảo quản thuốc (GSP) trong Thông tư 36/2018/TT-BYT và các văn bản sửa đổi. Phần mềm đối chiếu điều kiện bảo quản đã khai báo với khu vực lưu trữ. Việc đo nhiệt độ và đánh giá cơ sở đạt GSP nằm ngoài phạm vi đồ án.
 
 ## Kiến trúc Hệ thống
 
@@ -31,14 +33,16 @@ flowchart LR
 
 Backend được thiết kế theo kiến trúc **Modular Monolith** (`IAM`, `Catalog`, `Inventory`, `Purchasing`, `Forecasting`) kiểm chứng biên giới mô-đun tự động bằng `ApplicationModules.verify()`. Frontend giao tiếp qua tầng BFF `/api/backend/...`, lưu JWT trong `HttpOnly` cookie và tự động xoay vòng Refresh Token.
 
-## Kết quả Thực nghiệm Đối chứng 4 Chính sách Tồn kho (365 ngày · 80 SKU)
+## Mô phỏng 4 cách đặt hàng cho 56 mặt hàng trong 180 ngày
 
-| Chính sách | Tỷ lệ đáp ứng (Fill Rate) | Số ngày đứt hàng | Giá trị hủy do hết hạn | Tổng chi phí vận hành |
+| Cách đặt hàng | Tỷ lệ đáp ứng | Số ngày thiếu cộng dồn theo mặt hàng | Giá trị loại khỏi tồn | Giá trị tồn bình quân |
 |---|---:|---:|---:|---:|
-| **P0 — Min/Max tĩnh truyền thống** | `94,35%` | `462` | `434.250.360 ₫` | `781.908.352 ₫` |
-| **P1 — Trung bình trượt + $(R, s, S)$ cơ bản** | `98,04%` | `173` | `269.926.120 ₫` | `481.872.503 ₫` |
-| **P2 — AI LightGBM + $(R, s, S)$ chuẩn** | `98,63%` | `109` | `113.511.900 ₫` | `471.734.424 ₫` |
-| **P3 — AI LightGBM + $(R, s, S)$ có xét hạn dùng GSP (Đề xuất)** | **`98,87%`** | **`88`** | **`48.100.890 ₫` (`-88,9%`)** | **`397.022.393 ₫` (`-49,2%`)** |
+| P0 · Ngưỡng cố định | 96,11% | 387 | 860.339.950 ₫ | 659.707.781 ₫ |
+| P1 · Trung bình trượt | 98,04% | 173 | 269.926.120 ₫ | 481.872.503 ₫ |
+| P2 · LightGBM | 98,63% | 109 | 113.511.900 ₫ | 471.734.424 ₫ |
+| P3 · LightGBM và xét hạn dùng | 99,66% | 43 | 1.601.450 ₫ | 398.095.427 ₫ |
+
+[Nguồn số liệu mô phỏng](scripts/simulation_results.json). Tỷ lệ đáp ứng bằng lượng đã cấp chia cho lượng yêu cầu. Mô phỏng loại các lô còn hạn dưới 90 ngày khỏi lượng có thể xuất. Trên web, mốc này chỉ dùng để cảnh báo. Các phương án còn khác nhau về khuyến mại và điều kiện nhận lô nên chưa thể tách riêng hiệu quả của mô hình dự báo.
 
 ## Chạy nhanh bằng Docker Compose
 
@@ -64,7 +68,7 @@ Mật khẩu mặc định: `Demo@123` (đổi bằng `DEMO_PASSWORD`).
 | `admin` | Quản trị hệ thống |
 | `duocsi` | Dược sĩ phụ trách (duyệt đơn / duyệt kiểm kê) |
 | `thukho` | Thủ kho (nhập / xuất / kiểm kê) |
-| `muahang` | Nhân viên mua hàng (đơn mua / đề xuất AI) |
+| `muahang` | Nhân viên mua hàng (đơn mua / đề xuất nhập) |
 
 Người lập không được tự duyệt đơn mua hoặc phiếu kiểm kê (tách nhiệm vụ).
 
@@ -118,7 +122,7 @@ python run_forecast.py
 python simulate_policies.py
 ```
 
-Sau khi train, trang **Dự báo nhu cầu** hiện backtest WAPE/MASE so với baseline; **Đề xuất nhập** hiện các dòng (R, s, S).
+Sau khi huấn luyện, mở **Dự báo nhu cầu** để so sánh sai số giữa các phương pháp. Mở **Đề xuất nhập** để xem lượng cần mua và cách tính.
 
 ## Kiểm thử toàn hệ thống
 
@@ -138,7 +142,7 @@ python scripts/smoke_test.py
 
 ## Triển khai Production (Azure + Caddy HTTPS + CI/CD)
 
-Hệ thống đang vận hành thực tế trên **Microsoft Azure** với chứng chỉ SSL/TLS Let's Encrypt tự động qua Caddy:
+Bản dùng thử được triển khai trên **Microsoft Azure** với chứng chỉ SSL/TLS Let's Encrypt tự động qua Caddy:
 
 - **Web App (HTTPS):** https://minkas.tech (và https://www.minkas.tech)
 - **Swagger UI (HTTPS):** https://minkas.tech/swagger-ui/index.html
@@ -152,15 +156,9 @@ sudo DOMAIN=minkas.tech ./infra/deploy-azure.sh
 sudo ./infra/backup-db.sh --install-cron
 ```
 
-### 2. Đường ống CI/CD Tự động (`.github/workflows/ci-cd.yml`)
+### 2. Kiểm tra và triển khai tự động
 
-Mỗi lần tạo Pull Request hoặc đẩy code lên nhánh `main`, GitHub Actions tự động thực thi 5 cổng kiểm soát chất lượng:
-
-1. **`backend-ci`:** Chạy 89 bài kiểm thử JUnit 5 + Spring Modulith Architecture Verification + Testcontainers (PostgreSQL 16 & Redis 7) + xuất báo cáo độ phủ JaCoCo.
-2. **`ai-service-ci`:** Chạy 30 bài kiểm thử `pytest` (chống rò rỉ tương lai, MASE chuẩn hóa theo SKU, LightGBM Tweedie + SHAP, và kiểm chứng toàn vẹn dữ liệu giả lập 730 ngày).
-3. **`frontend-ci`:** Kiểm tra ESLint, TypeScript `strict`, 11 bài unit test và đóng gói bản build `standalone` cho toàn bộ 35 route Next.js 16.
-4. **`e2e-smoke-gate`:** Dựng cụm Docker Compose và chạy `scripts/smoke_test.py` kiểm chứng 33 kịch bản nghiệp vụ đầu-cuối.
-5. **`deploy-production`:** Tự động tạo bản chụp PostgreSQL (`infra/backup-db.sh`), đồng bộ mã nguồn lên Azure VM, cập nhật container không gián đoạn và kiểm tra sức khỏe HTTPS sau triển khai.
+[GitHub Actions](.github/workflows/ci-cd.yml) kiểm thử backend, dịch vụ dự báo và giao diện, sau đó chạy thử các quy trình nghiệp vụ bằng Docker Compose. Khi nhánh `main` vượt qua các bước kiểm tra, hệ thống triển khai lên Azure và kiểm tra lại dịch vụ qua HTTPS.
 
 ## Cấu trúc thư mục
 
